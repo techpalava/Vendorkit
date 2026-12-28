@@ -137,15 +137,15 @@ export default function App() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   // Dynamic SEO metadata based on user context
-  let pageTitle = "Wa.Store Builder | WhatsApp Storefront & Catalog SaaS Creator";
+  let pageTitle = "Vendorkit | WhatsApp Storefront & Catalog SaaS Creator";
   let pageDescription = "Instantly build beautiful, mobile-friendly catalog web storefronts synced directly to your WhatsApp. Fast checkout, zero order logs chaos, and optimized search discoverability.";
-  let pageKeywords = "whatsapp e-commerce, wa store, storefront, digital catalog, mobile retail, whatsapp seller, lagos commerce, accra boutiques";
+  let pageKeywords = "whatsapp e-commerce, vendorkit, storefront, digital catalog, mobile retail, whatsapp seller, lagos commerce, accra boutiques";
 
   if (screen === 'onboarding') {
-    pageTitle = "Onboarding | Set Up Your Wa.Store Brand";
+    pageTitle = "Onboarding | Set Up Your Vendorkit Brand";
     pageDescription = "Create your digital WhatsApp menu selection configurations, delivery pricing, currency formats, and start receiving clean checkout lists inside 2 seconds.";
   } else if (screen === 'workspace') {
-    pageTitle = `${shopConfig.name} | Live Wa.Store Catalog`;
+    pageTitle = `${shopConfig.name} | Live Vendorkit Catalog`;
     pageDescription = `${shopConfig.slogan || "Premium products available for immediate direct ordering via WhatsApp."} Delivery and self-checkout optimized for ${shopConfig.phone}.`;
     pageKeywords = `${shopConfig.name}, whatsapp store, ${shopConfig.niche}, custom catalog, fast checkout, ${shopConfig.currency}`;
   }
@@ -164,10 +164,10 @@ export default function App() {
           <header className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center border-b border-slate-800 relative z-10 gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <span className="p-1.5 sm:p-2 bg-emerald-600 rounded-xl text-white font-extrabold flex items-center justify-center font-mono text-xs sm:text-sm shadow-md shrink-0">
-                WA
+                VK
               </span>
               <span className="font-extrabold font-sans text-white text-sm sm:text-base tracking-tight truncate">
-                Wa.Store <span className="text-emerald-400 font-normal">Builder</span>
+                Vendor<span className="text-emerald-400 font-normal">kit</span>
               </span>
             </div>
             <div className="hidden md:flex items-center gap-6 text-xs text-slate-300 font-semibold">
@@ -324,7 +324,7 @@ export default function App() {
                 </div>
 
                 <div className="p-6 bg-slate-900 rounded-2xl border border-emerald-500/10">
-                  <span className="text-emerald-400 uppercase font-mono text-[10px] font-bold tracking-widest block mb-1">✔ THE WA.STORE WAY</span>
+                  <span className="text-emerald-400 uppercase font-mono text-[10px] font-bold tracking-widest block mb-1">✔ THE VENDORKIT WAY</span>
                   <h4 className="text-sm font-bold text-white mb-2">Automated Ordering Conversions</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Sellers post their <code>wa.store/shop-name</code> link in status. Customers self-checkout, specify delivery metadata, packaging is compiled, and a single organized text message lands in your chat.
@@ -532,16 +532,16 @@ export default function App() {
           <footer className="bg-slate-950 py-12 px-6 border-t border-slate-800 text-center text-xs text-slate-500">
             <div className="max-w-7xl mx-auto space-y-4">
               <div className="flex justify-center items-center gap-1.5 font-bold text-slate-300">
-                <span className="bg-emerald-600 font-mono text-white p-1 rounded">WA</span>
-                <span>Wa.Store Builder SaaS Plan</span>
+                <span className="bg-emerald-600 font-mono text-white p-1 rounded">VK</span>
+                <span>Vendorkit SaaS Platform</span>
               </div>
               <p className="max-w-md mx-auto text-[11px] leading-relaxed">
                 Empowering small African merchants by bridging the technical limits of traditional e-commerce into WhatsApp workflow logic.
               </p>
-              <p className="text-[10px] text-slate-600 font-mono">© 2026 Wa.Store Builder. Product Concept & Strategy.</p>
+              <p className="text-[10px] text-slate-600 font-mono">© 2026 Vendorkit. Product Concept & Strategy.</p>
               
               <div className="max-w-2xl mx-auto text-[9px] text-slate-600 leading-relaxed border-t border-slate-900 pt-4 mt-6">
-                <strong>Legal Disclaimer:</strong> Wa.Store Builder is an independent tooling platform. We are not officially affiliated with, associated, authorized, endorsed by, or in any way connected with WhatsApp LLC, Meta Platforms, Inc., or any of their subsidiaries or affiliates. WhatsApp, WhatsApp Business, and Meta are registered trademarks of their respective owners.
+                <strong>Legal Disclaimer:</strong> Vendorkit is an independent tooling platform. We are not officially affiliated with, associated, authorized, endorsed by, or in any way connected with WhatsApp LLC, Meta Platforms, Inc., or any of their subsidiaries or affiliates. WhatsApp, WhatsApp Business, and Meta are registered trademarks of their respective owners.
               </div>
             </div>
           </footer>
@@ -560,7 +560,7 @@ export default function App() {
             </button>
           </div>
           <div className="text-center mb-6 sm:mb-8">
-            <span className="bg-emerald-600 text-white font-mono p-1 rounded text-xs font-bold">WA</span>
+            <span className="bg-emerald-600 text-white font-mono p-1 rounded text-xs font-bold">VK</span>
             <h2 className="text-lg font-extrabold text-white mt-2">Initialize Your WhatsApp Store</h2>
             <p className="text-xs text-slate-400 mt-1">Provide basic information about your selling brand to activate catalog.</p>
           </div>
@@ -576,10 +576,10 @@ export default function App() {
           <div className={`sticky top-0 lg:static p-3 sm:p-4 border-b flex flex-col gap-3 px-4 sm:px-6 shrink-0 z-30 ${appTheme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
             <div className="flex justify-between items-center gap-2">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <span className="bg-emerald-600 text-white font-mono font-bold p-1 px-1.5 rounded text-xs shrink-0">WA</span>
+                <span className="bg-emerald-600 text-white font-mono font-bold p-1 px-1.5 rounded text-xs shrink-0">VK</span>
                 <div className="min-w-0">
                   <h1 className={`text-xs font-extrabold uppercase tracking-wider truncate ${appTheme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                    Wa.Store Workbench
+                    Vendorkit Workbench
                   </h1>
                   <span className="hidden sm:block text-[10px] leading-none font-mono mt-0.5 text-slate-500 truncate">
                     Live connection & preview simulator

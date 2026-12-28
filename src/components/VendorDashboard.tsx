@@ -382,7 +382,7 @@ export default function VendorDashboard({
         <div className="border-t border-slate-100 mt-12 pt-5 pb-2 text-center text-[9px] text-slate-400 font-sans max-w-2xl mx-auto space-y-1 select-none">
           <p className="font-semibold text-slate-500 uppercase tracking-wider text-[8px]">Legal Disclaimer</p>
           <p className="leading-relaxed">
-            Wa.Store Builder is an independent tooling platform developed for catalog optimization. This application is not in any way affiliated with, authorized, sponsored, endorsed, or officially connected with WhatsApp LLC, Meta Platforms, Inc., or any of their affiliates or subsidiaries. WhatsApp and WhatsApp Business are trademarks of WhatsApp LLC.
+            Vendorkit is an independent tooling platform developed for catalog optimization. This application is not in any way affiliated with, authorized, sponsored, endorsed, or officially connected with WhatsApp LLC, Meta Platforms, Inc., or any of their affiliates or subsidiaries. WhatsApp and WhatsApp Business are trademarks of WhatsApp LLC.
           </p>
         </div>
       </div>

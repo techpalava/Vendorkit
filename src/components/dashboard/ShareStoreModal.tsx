@@ -106,7 +106,7 @@ export default function ShareStoreModal({
         <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-6">
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/50 space-y-3">
             <p className="text-xs text-slate-600 leading-relaxed font-sans">
-              Use this screen to test and optimize how your <span className="font-bold text-slate-800">Wa.Store URL</span> looks when shared across WhatsApp chats, business groups, or visual status updates.
+              Use this screen to test and optimize how your <span className="font-bold text-slate-800">Vendorkit Store URL</span> looks when shared across WhatsApp chats, business groups, or visual status updates.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -184,7 +184,7 @@ export default function ShareStoreModal({
                     className="block bg-slate-50/90 rounded-lg border border-slate-200/55 p-2 overflow-hidden hover:bg-slate-100/90 transition-all text-left"
                   >
                     <div className="text-[11px] font-bold text-slate-800 font-sans truncate">
-                      🛍️ {shopConfig.name} on Wa.Store
+                      🛍️ {shopConfig.name} on Vendorkit
                     </div>
                     <p className="text-[9px] text-slate-500 font-medium line-clamp-2 mt-0.5 leading-snug">
                       No more endless back-and-forth chat pricing. View products, select delivery options, and complete single-tap order checkout in seconds!

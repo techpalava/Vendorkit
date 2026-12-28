@@ -168,7 +168,7 @@ export function downloadTabletopStand({
 
   ctx.font = '500 11px sans-serif';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.fillText('Order instantly in 2 clicks. Powered by Wa.Store Builder', 300, 792);
+  ctx.fillText('Order instantly in 2 clicks. Powered by Vendorkit', 300, 792);
 
   try {
     const url = canvas.toDataURL('image/png');
@@ -347,7 +347,7 @@ export function downloadStoryPoster({
     ctx.fillText('Tap checkout to buy...', isMe ? 222 : 164, y + 38);
   };
 
-  drawChatBubble(`"I'd love to order from your Wa.Store!"`, false, 400);
+  drawChatBubble(`"I'd love to order from your Vendorkit store!"`, false, 400);
   drawChatBubble(`"Absolutely! Here's our catalog link: "`, true, 470);
 
   ctx.fillStyle = '#FFFFFF';

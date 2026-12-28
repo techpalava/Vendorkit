@@ -72,7 +72,7 @@ export default function ViralLaunchTab({
             ⚡ Micro-SME Viral Engine
           </span>
           <h2 className="text-lg font-black text-slate-800 font-sans tracking-tight">
-            🚀 Wa.Store Viral Growth & Rocket Launcher
+            🚀 Vendorkit Viral Growth & Rocket Launcher
           </h2>
           <p className="text-xs text-slate-500 max-w-2xl">
             Bypass expensive graphic designers. Generate beautiful physical tabletop cash-desk flyers, high-conversion launch copy templates, and stunning social media stories automatically linked to your WhatsApp store!

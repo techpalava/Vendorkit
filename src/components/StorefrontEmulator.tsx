@@ -107,7 +107,7 @@ ${itemsListText}
 ---------------------------
 💳 *Payment method Preferred:* ${paymentChoice === 'payment_link' ? 'Online link activation' : 'Cash on delivery / Bank transfer'}
 
-_Message compiled automatically via and powered by Wa.Store_`;
+_Message compiled automatically via and powered by Vendorkit_`;
 
     const encodedText = encodeURIComponent(structuredMsg);
     const whatsappWebUrl = `https://wa.me/${shopPhoneFormatted}?text=${encodedText}`;
@@ -466,7 +466,7 @@ _Message compiled automatically via and powered by Wa.Store_`;
             <div>
               <h3 className="text-xs font-bold text-slate-900 uppercase">Order Draft Compiling</h3>
               <p className="text-[11px] text-slate-500 mt-1">
-                Wa.Store has instantly packaged this order and generated a highly formatted WhatsApp checkout link!
+                Vendorkit has instantly packaged this order and generated a highly formatted WhatsApp checkout link!
               </p>
             </div>
             

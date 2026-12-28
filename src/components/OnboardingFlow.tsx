@@ -430,7 +430,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
         {/* WhatsApp Affiliation Disclaimer Footer */}
         <div className="border-t border-slate-100 mt-6 pt-4 text-center text-[9px] text-slate-400 leading-relaxed font-sans select-none">
-          <strong>Independent SaaS Disclaimer:</strong> Wa.Store is an independent tool builder. We are not affiliated with, authorized, sponsored, endorsed, or in any way officially connected with WhatsApp LLC or Meta Platforms, Inc.
+          <strong>Independent SaaS Disclaimer:</strong> Vendorkit is an independent tool builder. We are not affiliated with, authorized, sponsored, endorsed, or in any way officially connected with WhatsApp LLC or Meta Platforms, Inc.
         </div>
 
       </div>

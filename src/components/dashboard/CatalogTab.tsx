@@ -78,7 +78,7 @@ export default function CatalogTab({
     setNewPrice('');
     setNewDescription('');
     setNewStockRemaining('10');
-    showToast('New product added to your Wa.Store catalog!', 'success');
+    showToast('New product added to your Vendorkit catalog!', 'success');
   };
 
   const handleBulkAddProducts = () => {

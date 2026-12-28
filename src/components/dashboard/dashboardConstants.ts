@@ -156,7 +156,7 @@ export const BULK_TEMPLATES = [
 
 export const TOUR_STEPS: TourStep[] = [
   {
-    title: "🚀 Welcome to your Wa.Store Dashboard!",
+    title: "🚀 Welcome to your Vendorkit Dashboard!",
     description: "Let's take a quick 1-minute guided tour through the core features designed to automate and scale your WhatsApp business.",
     tab: "overview",
     badge: "Getting Started"

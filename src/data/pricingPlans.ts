@@ -38,7 +38,7 @@ export const PRICING_PLANS: PlanTierConfig[] = [
       { label: 'Custom branded short link (wa.lnk)', included: true },
       { label: 'Sales overview & CSV export', included: true },
       { label: '15 AI status captions / month', included: true },
-      { label: 'Remove Wa.Store footer badge', included: false }
+      { label: 'Remove Vendorkit footer badge', included: false }
     ],
     ctaLabel: 'Upgrade to Basic',
     accent: 'sky'
