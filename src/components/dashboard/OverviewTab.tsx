@@ -248,11 +248,11 @@ export default function OverviewTab({
             <h3 className="text-xs font-bold text-slate-800 font-sans">Performance Timeframe Filter</h3>
             <p className="text-[10px] text-slate-500 mt-0.5">
               Showing statistics from{' '}
-              <span className="font-mono font-bold text-slate-700 bg-slate-200/60 px-1.5 py-0.5 rounded">
+              <span className="font-mono font-bold text-slate-700 bg-slate-200/60 px-1.5 py-0.5 rounded whitespace-nowrap inline-block">
                 {startDate}
               </span>{' '}
               to{' '}
-              <span className="font-mono font-bold text-slate-700 bg-slate-200/60 px-1.5 py-0.5 rounded">
+              <span className="font-mono font-bold text-slate-700 bg-slate-200/60 px-1.5 py-0.5 rounded whitespace-nowrap inline-block">
                 {endDate}
               </span>{' '}
               ({daysDiff} days)

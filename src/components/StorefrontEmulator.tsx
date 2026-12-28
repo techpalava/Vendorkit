@@ -141,7 +141,7 @@ _Message compiled automatically via and powered by Wa.Store_`;
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto bg-slate-50 min-h-[640px] max-h-[720px] rounded-[36px] shadow-2xl border-8 border-slate-900 overflow-hidden flex flex-col relative" id="storefront-emulator-view">
+    <div className="w-full max-w-sm mx-auto bg-slate-50 min-h-[560px] sm:min-h-[640px] max-h-[78vh] sm:max-h-[720px] rounded-[32px] sm:rounded-[36px] shadow-2xl border-[6px] sm:border-8 border-slate-900 overflow-hidden flex flex-col relative" id="storefront-emulator-view">
       {/* Ear Speaker Mockup */}
       <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-4 bg-slate-900 rounded-full z-50 flex items-center justify-center">
         <div className="w-12 h-1 bg-slate-700 rounded-full" />

@@ -40,9 +40,9 @@ export default function SaaSStrategyPortal() {
   return (
     <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl overflow-hidden shadow-2xl flex flex-col h-full" id="saas-strategy-portal">
       {/* Portal Header */}
-      <div className="bg-slate-950 p-6 border-b border-slate-800 flex justify-between items-center">
+      <div className="bg-slate-950 p-4 sm:p-6 border-b border-slate-800 flex justify-between items-center">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-mono px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold border border-emerald-500/20">
               SaaS Strategy Hub
             </span>
@@ -50,8 +50,8 @@ export default function SaaSStrategyPortal() {
               15-Point Startup Plan
             </span>
           </div>
-          <h2 className="text-xl font-bold font-sans tracking-tight text-white flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-base sm:text-xl font-bold font-sans tracking-tight text-white flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-emerald-400 shrink-0" />
             WhatsApp Store SaaS Playbook
           </h2>
           <p className="text-xs text-slate-400 mt-1">
@@ -61,37 +61,59 @@ export default function SaaSStrategyPortal() {
       </div>
 
       {/* Tabs Menu */}
-      <div className="flex border-b border-slate-800 bg-slate-950 font-mono text-xs">
+      <div className="flex border-b border-slate-800 bg-slate-950 font-mono text-[11px] sm:text-xs">
         <button
           onClick={() => setActiveTab('pitch')}
-          className={`flex-1 py-3 px-4 text-center border-b-2 flex items-center justify-center gap-2 transition-all font-semibold ${
+          className={`flex-1 py-3 px-2.5 sm:px-4 text-center border-b-2 flex items-center justify-center gap-1.5 sm:gap-2 transition-all font-semibold cursor-pointer ${
             activeTab === 'pitch' 
               ? 'border-emerald-500 text-emerald-400 bg-emerald-500/5' 
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
-          Tactical Launch Playbook
+          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">Launch Playbook</span>
         </button>
         <button
           onClick={() => setActiveTab('calculator')}
-          className={`flex-1 py-3 px-4 text-center border-b-2 flex items-center justify-center gap-2 transition-all font-semibold ${
+          className={`flex-1 py-3 px-2.5 sm:px-4 text-center border-b-2 flex items-center justify-center gap-1.5 sm:gap-2 transition-all font-semibold cursor-pointer ${
             activeTab === 'calculator' 
               ? 'border-emerald-500 text-emerald-400 bg-emerald-500/5' 
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Calculator className="w-4 h-4" />
-          SME Financial ROI Simulator
+          <Calculator className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="truncate">ROI Simulator</span>
         </button>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
         {activeTab === 'pitch' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
-            {/* Sidebar list */}
-            <div className="lg:col-span-5 flex flex-col gap-2.5 max-h-[500px] overflow-y-auto pr-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:h-full">
+            {/* Mobile chapter dropdown selector */}
+            <div className="lg:hidden space-y-1.5">
+              <label
+                htmlFor="mobile-playbook-chapter"
+                className="block text-[10px] font-mono uppercase tracking-wider text-slate-400"
+              >
+                Choose Playbook Chapter ({STRATEGY_SECTIONS.length})
+              </label>
+              <select
+                id="mobile-playbook-chapter"
+                value={selectedSection}
+                onChange={(e) => setSelectedSection(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
+              >
+                {STRATEGY_SECTIONS.map((section) => (
+                  <option key={section.id} value={section.id}>
+                    {section.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Desktop Sidebar list */}
+            <div className="hidden lg:flex lg:col-span-5 flex-col gap-2.5 max-h-[500px] overflow-y-auto pr-2">
               <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Choose Playbook Chapter</span>
               {STRATEGY_SECTIONS.map((section) => {
                 const IconComponent = iconMap[section.icon] || Compass;

@@ -126,7 +126,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-xl overflow-hidden max-w-lg mx-auto" id="onboarding-flow-container">
       {/* Dynamic Step Header Indicator */}
-      <div className="bg-slate-50 border-b border-slate-100 p-6 flex justify-between items-center">
+      <div className="bg-slate-50 border-b border-slate-100 p-4 sm:p-6 flex justify-between items-center gap-3">
         <div>
           <span className="text-[10px] font-mono text-emerald-600 font-bold tracking-widest uppercase">
             SME Onboarding Wizard
@@ -150,7 +150,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       </div>
 
       {/* Body content */}
-      <div className="p-6 md:p-8">
+      <div className="p-4 sm:p-6 md:p-8">
         
         {/* STEP 1: NICHE AND NAME */}
         {step === 1 && (
@@ -226,7 +226,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 Your Custom Storefront Link
               </label>
               <div className="flex bg-slate-100 border border-slate-200 rounded-xl overflow-hidden p-0.5">
-                <span className="bg-slate-200/60 p-3 pr-2 font-mono text-xs text-slate-500 flex items-center">
+                <span className="bg-slate-200/60 p-3 pr-2 font-mono text-xs text-slate-500 flex items-center shrink-0">
                   wa.store/
                 </span>
                 <input 
@@ -234,7 +234,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   value={storeSlug}
                   onChange={(e) => setStoreSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
                   placeholder="brand-url-slug"
-                  className="w-full bg-white p-3 text-xs font-semibold text-slate-800 font-mono outline-hidden border-none"
+                  className="w-full min-w-0 bg-white p-3 text-xs font-semibold text-slate-800 font-mono outline-hidden border-none"
                 />
               </div>
               <p className="text-[10px] text-slate-400 mt-1">
@@ -246,7 +246,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               <label className="block text-xs font-semibold text-slate-700 mb-2">
                 Brand Colors Palette
               </label>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {THEME_ACCENTS.map((t) => (
                   <button
                     key={t.name}

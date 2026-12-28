@@ -129,6 +129,7 @@ export default function App() {
 
   // Switch between workspace presentation blocks (dashboard vs strategic deck)
   const [workspacePanel, setWorkspacePanel] = useState<'admin' | 'pitch'>('admin');
+  const [mobileWorkspaceView, setMobileWorkspaceView] = useState<'admin' | 'pitch' | 'preview'>('admin');
   const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
@@ -157,12 +158,12 @@ export default function App() {
           <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
           
           {/* Landing Header */}
-          <header className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center border-b border-slate-800 relative z-10">
-            <div className="flex items-center gap-2">
-              <span className="p-2 bg-emerald-600 rounded-xl text-white font-extrabold flex items-center justify-center font-mono text-sm shadow-md">
+          <header className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center border-b border-slate-800 relative z-10 gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="p-1.5 sm:p-2 bg-emerald-600 rounded-xl text-white font-extrabold flex items-center justify-center font-mono text-xs sm:text-sm shadow-md shrink-0">
                 WA
               </span>
-              <span className="font-extrabold font-sans text-white text-base tracking-tight">
+              <span className="font-extrabold font-sans text-white text-sm sm:text-base tracking-tight truncate">
                 Wa.Store <span className="text-emerald-400 font-normal">Builder</span>
               </span>
             </div>
@@ -173,21 +174,30 @@ export default function App() {
             </div>
             <button
               onClick={() => setScreen('onboarding')}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1 cursor-pointer transition-all shadow-md shadow-emerald-500/10"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] sm:text-xs py-2 px-3 sm:px-4 rounded-xl flex items-center gap-1 cursor-pointer transition-all shadow-md shadow-emerald-500/10 shrink-0 whitespace-nowrap"
             >
               Get Started Free
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </header>
 
+          {/* Mobile quick section links */}
+          <nav className="flex md:hidden items-center justify-center gap-4 px-4 py-2.5 border-b border-slate-800/70 bg-slate-950/60 text-[11px] text-slate-300 font-semibold relative z-10 overflow-x-auto scrollbar-none">
+            <a href="#how-it-works" className="hover:text-white whitespace-nowrap">How It Works</a>
+            <span className="text-slate-700">•</span>
+            <a href="#testimonials" className="hover:text-white whitespace-nowrap">Testimonials</a>
+            <span className="text-slate-700">•</span>
+            <a href="#pricing" className="hover:text-white whitespace-nowrap">Subscription</a>
+          </nav>
+
           {/* Hero Banner Grid section */}
-          <section className="max-w-7xl mx-auto px-6 pt-16 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10" id="hero-banner">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-mono font-bold px-3 py-1.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                The Shopify & Linktree Simplicity for WhatsApp Business
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-14 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10" id="hero-banner">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+              <div className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 text-[9.5px] sm:text-[10px] font-mono font-bold px-3 py-1.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>The Shopify & Linktree Simplicity for WhatsApp Business</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-extrabold font-sans text-white tracking-tight leading-[1.08] max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-sans text-white tracking-tight leading-[1.1] max-w-2xl">
                 Convert Your WhatsApp Status to a <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Fast Online Storefront</span>
               </h1>
               <p className="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed">
@@ -195,10 +205,10 @@ export default function App() {
               </p>
 
               {/* Action and social elements */}
-              <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 pt-2">
                 <button
                   onClick={() => setScreen('onboarding')}
-                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-8 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer text-sm"
+                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-6 sm:px-8 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer text-sm"
                 >
                   Create Your Store In 2 Mins
                   <MoveRight className="w-4 h-4" />
@@ -224,18 +234,18 @@ export default function App() {
               </div>
 
               {/* Dynamic stats elements */}
-              <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-800 max-w-md">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-6 sm:pt-8 border-t border-slate-800 max-w-md">
                 <div>
-                  <span className="text-xl font-mono font-extrabold text-white block">1.2 seconds</span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">Storefront load speed</span>
+                  <span className="text-base sm:text-xl font-mono font-extrabold text-white block">1.2s</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold leading-snug">Storefront load speed</span>
                 </div>
                 <div>
-                  <span className="text-xl font-mono font-extrabold text-white block">18% Plus</span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">Average DM checkout lift</span>
+                  <span className="text-base sm:text-xl font-mono font-extrabold text-white block">18%+</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold leading-snug">Avg DM checkout lift</span>
                 </div>
                 <div>
-                  <span className="text-xl font-mono font-extrabold text-white block">3,200+</span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">African SME vendors active</span>
+                  <span className="text-base sm:text-xl font-mono font-extrabold text-white block">3,200+</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold leading-snug">African SME vendors</span>
                 </div>
               </div>
             </div>
@@ -289,7 +299,7 @@ export default function App() {
           </section>
 
           {/* 2. THE PROBLEMS SECTION */}
-          <section className="bg-slate-950 py-20 px-6 border-t border-slate-800" id="how-it-works">
+          <section className="bg-slate-950 py-14 sm:py-20 px-4 sm:px-6 border-t border-slate-800" id="how-it-works">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="text-center space-y-3 max-w-xl mx-auto">
                 <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">The Core SME Pain Point</span>
@@ -322,7 +332,7 @@ export default function App() {
           </section>
 
           {/* 3. TESTIMONIALS SECTION */}
-          <section className="py-20 px-6 border-t border-slate-800" id="testimonials">
+          <section className="py-14 sm:py-20 px-4 sm:px-6 border-t border-slate-800" id="testimonials">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="text-center max-w-lg mx-auto space-y-2">
                 <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">Successful Sellers</span>
@@ -347,7 +357,7 @@ export default function App() {
           </section>
 
           {/* 3.5. SUBSCRIPTION PLANS SECTION */}
-          <section className="bg-slate-950 py-20 px-6 border-t border-slate-800" id="pricing">
+          <section className="bg-slate-950 py-14 sm:py-20 px-4 sm:px-6 border-t border-slate-800" id="pricing">
             <div className="max-w-7xl mx-auto space-y-12">
               <div className="text-center max-w-lg mx-auto space-y-2">
                 <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">MONETIZATION PLANS</span>
@@ -448,8 +458,16 @@ export default function App() {
 
       {/* 2. ONBOARDING WIZARD SCREEN */}
       {screen === 'onboarding' && (
-        <div className="max-w-md mx-auto pt-16 px-4 pb-20 relative z-10 animate-fadeIn">
-          <div className="text-center mb-8">
+        <div className="max-w-md mx-auto pt-8 sm:pt-16 px-4 pb-16 sm:pb-20 relative z-10 animate-fadeIn">
+          <div className="mb-4">
+            <button
+              onClick={() => setScreen('landing')}
+              className="text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
+            >
+              ← Back to Home
+            </button>
+          </div>
+          <div className="text-center mb-6 sm:mb-8">
             <span className="bg-emerald-600 text-white font-mono p-1 rounded text-xs font-bold">WA</span>
             <h2 className="text-lg font-extrabold text-white mt-2">Initialize Your WhatsApp Store</h2>
             <p className="text-xs text-slate-400 mt-1">Provide basic information about your selling brand to activate catalog.</p>
@@ -461,80 +479,145 @@ export default function App() {
 
       {/* 3. ACTIVE MERCHANT WORKSPACE / SYSTEM HUB */}
       {screen === 'workspace' && (
-        <div className="h-screen flex flex-col overflow-hidden animate-fadeIn" id="workspace-core">
+        <div className="min-h-screen lg:h-screen flex flex-col lg:overflow-hidden animate-fadeIn" id="workspace-core">
           {/* Workspace Floating Header bar */}
-          <div className={`p-4 border-b flex justify-between items-center px-6 shrink-0 z-20 ${appTheme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-            <div className="flex items-center gap-3">
-              <span className="bg-emerald-600 text-white font-mono font-bold p-1 px-1.5 rounded text-xs">WA</span>
-              <div>
-                <h1 className={`text-xs font-extrabold uppercase tracking-wider ${appTheme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                  Wa.Store Workbench
-                </h1>
-                <span className={`text-[10px] block leading-none font-mono mt-0.5 ${appTheme === 'dark' ? 'text-slate-500' : 'text-slate-500'}`}>
-                  Live connection & preview simulator
-                </span>
+          <div className={`sticky top-0 lg:static p-3 sm:p-4 border-b flex flex-col gap-3 px-4 sm:px-6 shrink-0 z-30 ${appTheme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+            <div className="flex justify-between items-center gap-2">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="bg-emerald-600 text-white font-mono font-bold p-1 px-1.5 rounded text-xs shrink-0">WA</span>
+                <div className="min-w-0">
+                  <h1 className={`text-xs font-extrabold uppercase tracking-wider truncate ${appTheme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                    Wa.Store Workbench
+                  </h1>
+                  <span className="hidden sm:block text-[10px] leading-none font-mono mt-0.5 text-slate-500 truncate">
+                    Live connection & preview simulator
+                  </span>
+                </div>
+              </div>
+
+              {/* Desktop workbench toggle selector */}
+              <div className={`hidden lg:flex p-1 rounded-xl border text-xs ${appTheme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
+                <button
+                  onClick={() => {
+                    setWorkspacePanel('admin');
+                    setMobileWorkspaceView('admin');
+                  }}
+                  className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    workspacePanel === 'admin' 
+                      ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
+                      : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
+                  }`}
+                >
+                  <Store className="w-3.5 h-3.5" />
+                  Seller Dashboard
+                </button>
+                <button
+                  onClick={() => {
+                    setWorkspacePanel('pitch');
+                    setMobileWorkspaceView('pitch');
+                  }}
+                  className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    workspacePanel === 'pitch' 
+                      ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
+                      : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                  SaaS Strategy Playbook (15-Points)
+                </button>
+              </div>
+
+              <div className="flex gap-1.5 sm:gap-2 items-center shrink-0">
+                <button
+                  onClick={() => setAppTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+                  className={`text-[10px] font-mono border py-1.5 px-2.5 sm:px-3 rounded-xl cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                    appTheme === 'dark' 
+                      ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
+                  }`}
+                  title="Toggle Dashboard Theme"
+                >
+                  {appTheme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+                </button>
+                <button
+                  onClick={() => setShowExitConfirm(true)}
+                  className={`text-[10px] font-mono border py-1.5 px-2.5 sm:px-3 rounded-xl cursor-pointer whitespace-nowrap ${
+                    appTheme === 'dark' 
+                      ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
+                  }`}
+                >
+                  <span className="hidden sm:inline">Exit Workbench </span>✕
+                </button>
               </div>
             </div>
 
-            {/* Quick workbench toggle selector */}
-            <div className={`flex p-1 rounded-xl border text-xs ${appTheme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
+            {/* Mobile & Tablet 3-way view switcher */}
+            <div
+              className={`grid grid-cols-3 lg:hidden p-1 rounded-xl border text-[11px] gap-1 ${
+                appTheme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
+              }`}
+              id="mobile-workspace-switcher"
+            >
               <button
-                onClick={() => setWorkspacePanel('admin')}
-                className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  workspacePanel === 'admin' 
+                type="button"
+                onClick={() => {
+                  setWorkspacePanel('admin');
+                  setMobileWorkspaceView('admin');
+                }}
+                className={`py-1.5 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                  mobileWorkspaceView === 'admin'
                     ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
                     : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
                 }`}
               >
-                <Store className="w-3.5 h-3.5" />
-                Seller Dashboard
+                <Store className="w-3.5 h-3.5 shrink-0" />
+                <span>Dashboard</span>
               </button>
               <button
-                onClick={() => setWorkspacePanel('pitch')}
-                className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  workspacePanel === 'pitch' 
+                type="button"
+                onClick={() => {
+                  setWorkspacePanel('pitch');
+                  setMobileWorkspaceView('pitch');
+                }}
+                className={`py-1.5 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                  mobileWorkspaceView === 'pitch'
                     ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
                     : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                SaaS Strategy Playbook (15-Points)
-              </button>
-            </div>
-
-            <div className="flex gap-2 items-center">
-              <button
-                onClick={() => setAppTheme(prev => prev === 'dark' ? 'light' : 'dark')}
-                className={`text-[10px] font-mono border py-1.5 px-3 rounded-xl cursor-pointer flex items-center gap-1 ${
-                  appTheme === 'dark' 
-                    ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
-                    : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
-                }`}
-                title="Toggle Dashboard Theme"
-              >
-                {appTheme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+                <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Playbook</span>
               </button>
               <button
-                onClick={() => setShowExitConfirm(true)}
-                className={`text-[10px] font-mono border py-1.5 px-3 rounded-xl cursor-pointer ${
-                  appTheme === 'dark' 
-                    ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
-                    : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
+                type="button"
+                onClick={() => setMobileWorkspaceView('preview')}
+                className={`py-1.5 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                  mobileWorkspaceView === 'preview'
+                    ? (appTheme === 'dark' ? 'bg-emerald-600 text-white' : 'bg-emerald-600 text-white shadow-sm')
+                    : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
                 }`}
               >
-                Exit Workbench ✕
+                <Laptop className="w-3.5 h-3.5 shrink-0" />
+                <span>Storefront</span>
               </button>
             </div>
           </div>
 
           {/* Main workspace splits panel */}
-          <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div className="flex-1 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             
             {/* Left Column: Toggles between active dashboards and Strategy pitch presentations */}
-            <div className={`lg:col-span-8 overflow-hidden h-full flex flex-col border-r ${appTheme === 'dark' ? 'border-slate-800 bg-slate-950/20' : 'border-slate-200 bg-slate-50'}`}>
+            <div
+              className={`${
+                mobileWorkspaceView === 'preview' ? 'hidden lg:flex' : 'flex'
+              } lg:col-span-8 lg:overflow-hidden lg:h-full flex-col lg:border-r ${
+                appTheme === 'dark' ? 'border-slate-800 bg-slate-950/20' : 'border-slate-200 bg-slate-50'
+              }`}
+            >
               
               {workspacePanel === 'admin' ? (
-                <div className="flex-grow overflow-hidden flex flex-col h-full p-4 md:p-6 lg:p-8">
+                <div className="flex-grow lg:overflow-hidden flex flex-col lg:h-full p-3 sm:p-4 md:p-6 lg:p-8">
                   <VendorDashboard 
                     shopConfig={shopConfig}
                     setShopConfig={setShopConfig}
@@ -546,7 +629,7 @@ export default function App() {
                   />
                 </div>
               ) : (
-                <div className="flex-grow overflow-hidden flex flex-col h-full p-4 md:p-6 lg:p-8">
+                <div className="flex-grow lg:overflow-hidden flex flex-col lg:h-full p-3 sm:p-4 md:p-6 lg:p-8">
                   <SaaSStrategyPortal />
                 </div>
               )}
@@ -554,8 +637,14 @@ export default function App() {
             </div>
 
             {/* Right Column: Mobile emulator containing the customer-facing storefront previewer */}
-            <div className={`lg:col-span-4 flex flex-col items-center justify-center p-6 relative select-none ${appTheme === 'dark' ? 'bg-slate-950/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'}`}>
-              <div className={`absolute top-4 inset-x-4 flex justify-between items-center px-4 font-mono text-[10px] ${appTheme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
+            <div
+              className={`${
+                mobileWorkspaceView === 'preview' ? 'flex' : 'hidden lg:flex'
+              } lg:col-span-4 flex-col items-center justify-start lg:justify-center p-4 sm:p-6 relative select-none ${
+                appTheme === 'dark' ? 'bg-slate-950/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'
+              }`}
+            >
+              <div className={`w-full max-w-sm lg:max-w-none lg:absolute lg:top-4 lg:inset-x-4 flex justify-between items-center px-1 lg:px-4 mb-3 lg:mb-0 font-mono text-[10px] ${appTheme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
                 <span className="flex items-center gap-1">
                   <Laptop className="w-3.5 h-3.5 text-emerald-500" />
                   Live Mobile Hot-Reload Preview
@@ -563,7 +652,7 @@ export default function App() {
                 <span className="bg-emerald-500/10 text-emerald-400 font-extrabold px-1.5 rounded">ONLINE</span>
               </div>
               
-              <div className="w-full max-w-sm mt-4">
+              <div className="w-full max-w-sm lg:mt-4">
                 <StorefrontEmulator 
                   shopConfig={shopConfig}
                   products={products}
@@ -573,7 +662,7 @@ export default function App() {
 
               <div className="mt-4 max-w-xs text-center">
                 <p className="text-[10px] text-slate-500 leading-relaxed italic">
-                  *Tip:* Try ordering an item in this telephone simulator! Or edit brand colors, names, and images in the dashboard to watch instant synchronizations.
+                  <strong className="font-semibold not-italic text-slate-400">Tip:</strong> Try ordering an item in this telephone simulator! Or edit brand colors, names, and images in the dashboard to watch instant synchronizations.
                 </p>
               </div>
             </div>

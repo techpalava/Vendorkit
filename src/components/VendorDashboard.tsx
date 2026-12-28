@@ -136,7 +136,7 @@ export default function VendorDashboard({
       {/* Toast Notification Banner */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2.5 animate-fadeIn ${
+          className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-[60] sm:max-w-sm px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2.5 animate-fadeIn ${
             toast.type === 'error'
               ? 'bg-rose-950 text-rose-100 border-rose-800'
               : toast.type === 'info'
@@ -183,7 +183,7 @@ export default function VendorDashboard({
       )}
 
       {/* Dashboard Top Navigation */}
-      <div className="bg-slate-50 border-b border-slate-100 p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+      <div className="bg-slate-50 border-b border-slate-100 p-3.5 sm:p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-3.5 sm:gap-4">
         <div>
           <div className="flex items-center gap-1.5 text-[10px] uppercase font-mono tracking-wider font-extrabold text-emerald-600">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -230,10 +230,10 @@ export default function VendorDashboard({
         </div>
 
         {/* Action Menu */}
-        <div className="flex gap-1.5 bg-slate-200/55 p-1 rounded-xl self-start sm:self-auto scrollbar-none max-w-full overflow-x-auto shrink-0">
+        <div className="flex gap-1.5 bg-slate-200/55 p-1 rounded-xl self-stretch sm:self-auto scrollbar-none max-w-full overflow-x-auto shrink-0">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'overview' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -241,7 +241,7 @@ export default function VendorDashboard({
           </button>
           <button
             onClick={() => setActiveTab('inventory')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'inventory' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -249,7 +249,7 @@ export default function VendorDashboard({
           </button>
           <button
             onClick={() => setActiveTab('orders')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all relative ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all relative whitespace-nowrap shrink-0 ${
               activeTab === 'orders' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -262,7 +262,7 @@ export default function VendorDashboard({
           </button>
           <button
             onClick={() => setActiveTab('ai_magic')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'ai_magic' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -270,7 +270,7 @@ export default function VendorDashboard({
           </button>
           <button
             onClick={() => setActiveTab('viral_launch')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'viral_launch' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -278,7 +278,7 @@ export default function VendorDashboard({
           </button>
           <button
             onClick={() => setActiveTab('billing')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'billing' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -288,7 +288,7 @@ export default function VendorDashboard({
       </div>
 
       {/* Main Body container */}
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
         {activeTab === 'overview' && (
           <OverviewTab
             shopConfig={shopConfig}
