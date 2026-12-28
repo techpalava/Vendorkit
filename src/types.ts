@@ -1,3 +1,23 @@
+export type PlanTierId = 'free' | 'basic' | 'pro' | 'premium';
+
+export type BillingCycle = 'monthly' | 'quarterly';
+
+export interface PlanTierConfig {
+  id: PlanTierId;
+  name: string;
+  shortLabel: string;
+  badge?: string;
+  tagline: string;
+  monthlyPriceNGN: number;
+  quarterlyPriceNGN: number;
+  maxProducts: number | null;
+  maxMonthlyOrders: number | null;
+  aiCreditsPerMonth: number | null;
+  features: { label: string; included: boolean }[];
+  ctaLabel: string;
+  accent: 'slate' | 'sky' | 'emerald' | 'purple';
+}
+
 export interface ShopConfig {
   name: string;
   slug?: string;
@@ -9,6 +29,7 @@ export interface ShopConfig {
   logoUrl?: string;
   themeColor: string;
   paystackLink?: string;
+  planTier?: PlanTierId;
 }
 
 export interface Product {

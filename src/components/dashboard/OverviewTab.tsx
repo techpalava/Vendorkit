@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Order, Product, ShopConfig } from '../../types';
+import { Order, PlanTierId, Product, ShopConfig } from '../../types';
 import { Calendar, Check, Coins, Download, ShoppingBag, TrendingUp } from 'lucide-react';
 import {
   Area,
@@ -22,14 +22,14 @@ interface OverviewTabProps {
   shopConfig: ShopConfig;
   products: Product[];
   orders: Order[];
-  isSubscribed: boolean;
+  activePlan: PlanTierId;
 }
 
 export default function OverviewTab({
   shopConfig,
   products,
   orders,
-  isSubscribed
+  activePlan
 }: OverviewTabProps) {
   const [presetRange, setPresetRange] = useState<'today' | '3days' | '7days' | 'custom'>('7days');
   const [startDate, setStartDate] = useState<string>('2026-05-19');
@@ -113,7 +113,7 @@ export default function OverviewTab({
   })();
 
   const totalCompletedSales =
-    filteredBaseDays.reduce((sum, d) => sum + d.Revenue, 0) + (isSubscribed ? 25000 : 0);
+    filteredBaseDays.reduce((sum, d) => sum + d.Revenue, 0) + (activePlan !== 'free' ? 25000 : 0);
   const totalOrdersCount = filteredBaseDays.reduce((sum, d) => sum + d.Orders, 0);
 
   const processedOrders = orders.filter(

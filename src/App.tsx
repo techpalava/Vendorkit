@@ -4,10 +4,12 @@ import StorefrontEmulator from './components/StorefrontEmulator';
 import VendorDashboard from './components/VendorDashboard';
 import SaaSStrategyPortal from './components/SaaSStrategyPortal';
 import Helmet from './components/Helmet';
-import { ShopConfig, Product, Order } from './types';
+import { BillingCycle, ShopConfig, Product, Order } from './types';
+import { formatProductLimit, getPlanPrice, PRICING_PLANS } from './data/pricingPlans';
 import { 
   ShoppingBag, Phone, Coins, Sparkles, MoveRight, CheckCircle2, 
-  ChevronRight, Laptop, MessageSquare, Store, BookOpen, AlertCircle, ArrowRight
+  ChevronRight, Laptop, MessageSquare, Store, BookOpen, AlertCircle, ArrowRight,
+  Check, X, Globe
 } from 'lucide-react';
 
 const TEAM_TESTIMONIALS = [
@@ -130,6 +132,7 @@ export default function App() {
   // Switch between workspace presentation blocks (dashboard vs strategic deck)
   const [workspacePanel, setWorkspacePanel] = useState<'admin' | 'pitch'>('admin');
   const [mobileWorkspaceView, setMobileWorkspaceView] = useState<'admin' | 'pitch' | 'preview'>('admin');
+  const [landingBillingCycle, setLandingBillingCycle] = useState<BillingCycle>('monthly');
   const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
@@ -358,80 +361,169 @@ export default function App() {
 
           {/* 3.5. SUBSCRIPTION PLANS SECTION */}
           <section className="bg-slate-950 py-14 sm:py-20 px-4 sm:px-6 border-t border-slate-800" id="pricing">
-            <div className="max-w-7xl mx-auto space-y-12">
-              <div className="text-center max-w-lg mx-auto space-y-2">
+            <div className="max-w-7xl mx-auto space-y-10">
+              <div className="text-center max-w-lg mx-auto space-y-2.5">
                 <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">MONETIZATION PLANS</span>
                 <h2 className="text-2xl md:text-3xl font-extrabold text-white font-sans tracking-tight">
-                  Transparent, Simple Subscription
+                  Transparent, Simple 4-Tier Pricing
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Grow your business with no hidden costs. Scale your conversions with zero-friction checkout.
+                  Start free, upgrade as your catalog grows, and keep 100% of your sales revenue with zero commission.
                 </p>
+
+                <div className="pt-2 flex justify-center">
+                  <div className="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setLandingBillingCycle('monthly')}
+                      className={`px-3.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${
+                        landingBillingCycle === 'monthly'
+                          ? 'bg-slate-800 text-white shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      Monthly
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLandingBillingCycle('quarterly')}
+                      className={`px-3.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
+                        landingBillingCycle === 'quarterly'
+                          ? 'bg-slate-800 text-emerald-400 shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <span>Quarterly</span>
+                      <span className="bg-emerald-500/20 text-emerald-300 text-[9px] px-1.5 py-0.5 rounded-full font-mono">
+                        Save ~15%
+                      </span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                {/* Plan Card 1 */}
-                <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl flex flex-col justify-between relative shadow-xs hover:border-slate-700 transition-[border,transform] duration-200">
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-slate-500 block mb-1">STARTER</span>
-                    <h3 className="text-lg font-extrabold text-white">Starter Free Account</h3>
-                    <p className="text-xs text-slate-400 mt-1">Free standard mobile catalog mapping for micro businesses starting out.</p>
-                    
-                    <div className="my-6 text-3xl font-mono font-extrabold text-white">
-                      ₦0 <span className="text-xs font-sans text-slate-500 font-normal">/ month forever</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {PRICING_PLANS.map((plan) => {
+                  const price = getPlanPrice(plan, landingBillingCycle, 'NGN');
+                  const isHighlighted = plan.id === 'pro';
+                  const isPremium = plan.id === 'premium';
+
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`bg-slate-900 p-6 rounded-2xl flex flex-col justify-between relative transition-all duration-200 ${
+                        isHighlighted
+                          ? 'border-2 border-emerald-500 shadow-lg shadow-emerald-500/10 hover:-translate-y-0.5'
+                          : isPremium
+                            ? 'border border-purple-500/50 shadow-lg shadow-purple-500/5 hover:-translate-y-0.5'
+                            : 'border border-slate-800 shadow-xs hover:border-slate-700'
+                      }`}
+                    >
+                      {plan.badge && (
+                        <span
+                          className={`absolute -top-3 right-4 font-extrabold text-[9px] font-mono py-1 px-3 rounded-full uppercase tracking-wider ${
+                            isPremium ? 'bg-purple-500 text-white' : 'bg-emerald-500 text-slate-950'
+                          }`}
+                        >
+                          {plan.badge}
+                        </span>
+                      )}
+
+                      <div>
+                        <span
+                          className={`text-[10px] font-mono font-bold block mb-1 uppercase ${
+                            isPremium
+                              ? 'text-purple-400'
+                              : isHighlighted
+                                ? 'text-emerald-400'
+                                : plan.id === 'basic'
+                                  ? 'text-sky-400'
+                                  : 'text-slate-500'
+                          }`}
+                        >
+                          {plan.shortLabel}
+                        </span>
+                        <h3 className="text-base font-extrabold text-white">{plan.name}</h3>
+                        <p className="text-xs text-slate-400 mt-1 min-h-[36px] leading-relaxed">{plan.tagline}</p>
+
+                        <div className="my-5 flex items-baseline gap-1">
+                          <span className="text-2xl font-mono font-extrabold text-white">
+                            ₦{price.toLocaleString()}
+                          </span>
+                          <span className="text-xs font-sans text-slate-500 font-normal">
+                            {price === 0
+                              ? '/ forever'
+                              : landingBillingCycle === 'quarterly'
+                                ? '/ quarter'
+                                : '/ month'}
+                          </span>
+                        </div>
+
+                        <div className="mb-4 inline-flex items-center text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">
+                          {formatProductLimit(plan.maxProducts)}
+                        </div>
+
+                        <ul className="space-y-2.5 text-xs border-t border-slate-800/80 pt-4">
+                          {plan.features.map((feat, idx) => (
+                            <li
+                              key={idx}
+                              className={`flex items-start gap-2 ${
+                                feat.included ? 'text-slate-300' : 'text-slate-500 line-through'
+                              }`}
+                            >
+                              {feat.included ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                              ) : (
+                                <X className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
+                              )}
+                              <span>{feat.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setShopConfig((prev) => ({ ...prev, planTier: plan.id }));
+                          setScreen('onboarding');
+                        }}
+                        className={`mt-6 w-full text-center font-bold text-xs py-3 rounded-xl cursor-pointer transition-all active:translate-y-[0.5px] ${
+                          isHighlighted
+                            ? 'text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-500/10'
+                            : isPremium
+                              ? 'text-white bg-purple-600 hover:bg-purple-500 shadow-md shadow-purple-500/10'
+                              : plan.id === 'basic'
+                                ? 'text-white bg-sky-600 hover:bg-sky-500'
+                                : 'text-slate-200 bg-slate-800 hover:bg-slate-700'
+                        }`}
+                      >
+                        {plan.ctaLabel}
+                      </button>
                     </div>
+                  );
+                })}
+              </div>
 
-                    <ul className="space-y-3.5 text-xs text-slate-300 border-t border-slate-800/80 pt-6">
-                      <li className="flex items-center gap-2">✔ Mapping of up to 5 storefront products</li>
-                      <li className="flex items-center gap-2">✔ Standard catalog design & templates</li>
-                      <li className="flex items-center gap-2">✔ Direct outbound WhatsApp text</li>
-                      <li className="text-slate-500 line-through">✖ Custom domain link name support</li>
-                      <li className="text-slate-500 line-through">✖ AI automatic product descriptions</li>
-                    </ul>
-                  </div>
-
-                  <button
-                    onClick={() => setScreen('onboarding')}
-                    className="mt-8 w-full text-center text-slate-200 bg-slate-800 hover:bg-slate-700 font-bold text-xs py-3 rounded-xl cursor-pointer transition-all active:translate-y-[0.5px]"
-                  >
-                    Start Free Shop
-                  </button>
-                </div>
-
-                {/* Plan Card 2 */}
-                <div className="bg-slate-900 border-2 border-emerald-500 p-8 rounded-2xl flex flex-col justify-between relative shadow-lg shadow-emerald-500/5 hover:-translate-y-0.5 transition-all duration-200">
-                  <span className="absolute -top-3 right-4 bg-emerald-500 text-slate-950 font-extrabold text-[9px] font-mono py-1 px-3 rounded-full uppercase tracking-wider">
-                    SME Selection
+              {/* Custom Website Upsell Callout */}
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+                    HIGH-GROWTH UPSELL
                   </span>
-                  
-                  <div>
-                    <span className="text-[10px] font-mono font-bold text-emerald-400 block mb-1">PRO</span>
-                    <h3 className="text-lg font-extrabold text-white flex items-center gap-1.5">
-                      Vendor Pro Tier
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-1">Unlock massive catalog sizes, automated marketing copy tools, and advanced reports.</p>
-                    
-                    <div className="my-6 text-3xl font-mono font-extrabold text-white flex items-baseline gap-1">
-                      ₦7,500 
-                      <span className="text-xs font-sans text-slate-500 font-normal">/ month</span>
-                    </div>
-
-                    <ul className="space-y-3.5 text-xs text-slate-300 border-t border-slate-800/80 pt-6">
-                      <li className="flex items-center gap-2">✔ Unlimited products catalog items mapping</li>
-                      <li className="flex items-center gap-2">✔ Premium color theme accents configurations</li>
-                      <li className="flex items-center gap-2">✔ AI status templates copy tools unlocked</li>
-                      <li className="flex items-center gap-2">✔ Standard user analytics tracking active</li>
-                      <li className="flex items-center gap-2">✔ Paystack online client direct links support</li>
-                    </ul>
-                  </div>
-
-                  <button
-                    onClick={() => setScreen('onboarding')}
-                    className="mt-8 w-full text-center text-white bg-emerald-600 hover:bg-emerald-500 font-bold text-xs py-3 rounded-xl cursor-pointer transition-all active:translate-y-[0.5px] shadow-md shadow-emerald-500/10"
-                  >
-                    Upgrade to Pro Plan
-                  </button>
+                  <h3 className="text-base font-extrabold text-white flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-emerald-400 shrink-0" />
+                    Need a Standalone Custom Website?
+                  </h3>
+                  <p className="text-xs text-slate-400 max-w-2xl">
+                    Outgrowing your storefront link? Launch a full custom domain e-commerce website built for your brand with WhatsApp order sync baked in.
+                  </p>
                 </div>
+                <button
+                  onClick={() => setScreen('onboarding')}
+                  className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs px-5 py-3 rounded-xl cursor-pointer transition-all shrink-0 whitespace-nowrap"
+                >
+                  Start Store & Request Website →
+                </button>
               </div>
             </div>
           </section>

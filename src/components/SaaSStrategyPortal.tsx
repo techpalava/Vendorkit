@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { STRATEGY_SECTIONS } from '../data/strategyData';
+import { getPlanById, PRICING_PLANS } from '../data/pricingPlans';
+import { PlanTierId } from '../types';
 import { 
   Compass, Zap, Activity, Eye, Share2, DollarSign, Database, TrendingUp,
   BookOpen, Calculator, Sparkles, AlertCircle, RefreshCw, BarChart2
@@ -26,14 +28,16 @@ export default function SaaSStrategyPortal() {
   const [currencySymbol, setCurrencySymbol] = useState<string>('₦');
   const [ordersPerDay, setOrdersPerDay] = useState<number>(5);
   const [costPerHour, setCostPerHour] = useState<number>(1500); // Worth of business owner's time hourly
+  const [selectedRoiTier, setSelectedRoiTier] = useState<PlanTierId>('pro');
 
   // ROI Calculations
+  const selectedTierConfig = getPlanById(selectedRoiTier);
   const hoursSavedPerMonth = Math.round(hoursWasted * 26 * 0.75); // Assumes 75% repetitive reduction
   const OwnerTimeValueGain = hoursSavedPerMonth * costPerHour;
   const currentMonthlyRevenue = ordersPerDay * avgPrice * 26;
   const salesIncreaseMultiplier = 0.18; // Assumes 18% lift (conservative)
   const expandedRevenueGain = Math.round(currentMonthlyRevenue * salesIncreaseMultiplier);
-  const pricingProModel = 7500; // Vendor Pro subscription fee
+  const pricingProModel = selectedTierConfig.monthlyPriceNGN || 3500;
   const totalFinancialImpact = OwnerTimeValueGain + expandedRevenueGain;
   const roiMultiple = (totalFinancialImpact / pricingProModel).toFixed(1);
 
@@ -244,6 +248,21 @@ export default function SaaSStrategyPortal() {
                     className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">Compare Against Paid Tier</label>
+                  <select
+                    value={selectedRoiTier}
+                    onChange={(e) => setSelectedRoiTier(e.target.value as PlanTierId)}
+                    className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  >
+                    {PRICING_PLANS.filter((p) => p.monthlyPriceNGN > 0).map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} (₦{plan.monthlyPriceNGN.toLocaleString()}/mo)
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* Results View */}
@@ -270,7 +289,7 @@ export default function SaaSStrategyPortal() {
                     </div>
 
                     <div className="bg-slate-900 p-2.5 rounded border border-slate-800/60">
-                      <span className="text-[10px] text-slate-400 block font-sans">Vendor Pro Subscription</span>
+                      <span className="text-[10px] text-slate-400 block font-sans">{selectedTierConfig.name} Subscription</span>
                       <span className="text-sm font-bold text-red-400 font-mono">{currencySymbol}{pricingProModel.toLocaleString()}</span>
                     </div>
                   </div>

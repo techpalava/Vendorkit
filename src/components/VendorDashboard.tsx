@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Order, Product, ShopConfig } from '../types';
+import { BillingCycle, Order, PlanTierId, Product, ShopConfig } from '../types';
 import { ExternalLink, HelpCircle, Share2 } from 'lucide-react';
+import { getPlanById } from '../data/pricingPlans';
 import AIMagicTab from './dashboard/AIMagicTab';
 import BillingTab from './dashboard/BillingTab';
 import CatalogTab from './dashboard/CatalogTab';
@@ -35,8 +36,12 @@ export default function VendorDashboard({
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
 
   // Billing & Upgrade state
-  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [activePlan, setActivePlan] = useState<PlanTierId>(shopConfig.planTier || 'free');
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [pendingUpgradePlan, setPendingUpgradePlan] = useState<PlanTierId | null>(null);
   const [showPaystackModal, setShowPaystackModal] = useState(false);
+
+  const currentPlanConfig = getPlanById(activePlan);
 
   // Non-blocking toast & confirmation dialog state
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
@@ -121,9 +126,13 @@ export default function VendorDashboard({
 
   const handlePaystackSimulation = (e: React.FormEvent) => {
     e.preventDefault();
+    const targetId = pendingUpgradePlan || 'pro';
+    const targetConfig = getPlanById(targetId);
     setShowPaystackModal(false);
-    setIsSubscribed(true);
-    showToast('Payment successful! You are now subscribed to Wa.Store Vendor Pro.', 'success');
+    setActivePlan(targetId);
+    setShopConfig(prev => ({ ...prev, planTier: targetId }));
+    setPendingUpgradePlan(null);
+    showToast(`Payment successful! You are now on the ${targetConfig.name} plan.`, 'success');
   };
 
   return (
@@ -191,8 +200,18 @@ export default function VendorDashboard({
           </div>
           <h2 className="text-base font-extrabold text-slate-800 font-sans tracking-tight mt-1 flex items-center gap-2">
             🛍️ {shopConfig.name} Portal
-            <span className="text-[10px] font-mono bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
-              {isSubscribed ? 'VENDOR PRO' : 'STARTER PLAN'}
+            <span
+              className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold ${
+                activePlan === 'premium'
+                  ? 'bg-purple-100 text-purple-800'
+                  : activePlan === 'pro'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : activePlan === 'basic'
+                      ? 'bg-sky-100 text-sky-800'
+                      : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              {currentPlanConfig.shortLabel}
             </span>
           </h2>
           <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-2">
@@ -294,7 +313,7 @@ export default function VendorDashboard({
             shopConfig={shopConfig}
             products={products}
             orders={orders}
-            isSubscribed={isSubscribed}
+            activePlan={activePlan}
           />
         )}
 
@@ -303,6 +322,8 @@ export default function VendorDashboard({
             shopConfig={shopConfig}
             products={products}
             setProducts={setProducts}
+            activePlan={activePlan}
+            onOpenUpgrade={() => setActiveTab('billing')}
             showToast={showToast}
             showConfirm={setConfirmDialog}
           />
@@ -330,8 +351,14 @@ export default function VendorDashboard({
         {activeTab === 'billing' && (
           <BillingTab
             shopConfig={shopConfig}
-            isSubscribed={isSubscribed}
-            onOpenPaystackModal={() => setShowPaystackModal(true)}
+            activePlan={activePlan}
+            billingCycle={billingCycle}
+            setBillingCycle={setBillingCycle}
+            onSelectUpgrade={(planId) => {
+              setPendingUpgradePlan(planId);
+              setShowPaystackModal(true);
+            }}
+            showToast={showToast}
           />
         )}
 
@@ -364,7 +391,12 @@ export default function VendorDashboard({
       <PaystackModal
         isOpen={showPaystackModal}
         shopConfig={shopConfig}
-        onClose={() => setShowPaystackModal(false)}
+        targetPlan={pendingUpgradePlan ? getPlanById(pendingUpgradePlan) : null}
+        billingCycle={billingCycle}
+        onClose={() => {
+          setShowPaystackModal(false);
+          setPendingUpgradePlan(null);
+        }}
         onSuccess={handlePaystackSimulation}
       />
 

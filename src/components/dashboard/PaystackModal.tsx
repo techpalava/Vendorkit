@@ -1,9 +1,12 @@
 import React from 'react';
-import { ShopConfig } from '../../types';
+import { BillingCycle, PlanTierConfig, ShopConfig } from '../../types';
+import { getPlanPrice } from '../../data/pricingPlans';
 
 interface PaystackModalProps {
   isOpen: boolean;
   shopConfig: ShopConfig;
+  targetPlan: PlanTierConfig | null;
+  billingCycle: BillingCycle;
   onClose: () => void;
   onSuccess: (e: React.FormEvent) => void;
 }
@@ -11,10 +14,15 @@ interface PaystackModalProps {
 export default function PaystackModal({
   isOpen,
   shopConfig,
+  targetPlan,
+  billingCycle,
   onClose,
   onSuccess
 }: PaystackModalProps) {
-  if (!isOpen) return null;
+  if (!isOpen || !targetPlan) return null;
+
+  const amount = getPlanPrice(targetPlan, billingCycle, shopConfig.currency);
+  const formattedAmount = `${shopConfig.currencySymbol}${amount.toLocaleString()}.00`;
 
   return (
     <div
@@ -35,7 +43,9 @@ export default function PaystackModal({
                 TESTING
               </span>
             </div>
-            <h3 className="text-sm font-extrabold text-slate-200 mt-0.5">Complete Pro Upgrade Checkout</h3>
+            <h3 className="text-sm font-extrabold text-slate-200 mt-0.5">
+              Upgrade to {targetPlan.name} ({billingCycle === 'quarterly' ? 'Quarterly' : 'Monthly'})
+            </h3>
           </div>
           <button
             type="button"
@@ -50,9 +60,7 @@ export default function PaystackModal({
         <form onSubmit={onSuccess} className="p-5 space-y-4">
           <div className="bg-teal-50 border border-teal-100 p-3 rounded-lg flex justify-between items-center text-xs">
             <span className="text-teal-900 font-bold">Total Amount Due</span>
-            <span className="font-mono text-teal-900 font-extrabold">
-              {shopConfig.currencySymbol}7,500.00
-            </span>
+            <span className="font-mono text-teal-900 font-extrabold">{formattedAmount}</span>
           </div>
 
           <div className="space-y-3">
@@ -74,7 +82,7 @@ export default function PaystackModal({
                   type="text"
                   required
                   defaultValue="12 / 28"
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-center font-mono"
+                  className="w-full bg-slate-50 border border-slate-200 p-2 rounded text-xs text-center font-mono"
                 />
               </div>
               <div>
@@ -83,7 +91,7 @@ export default function PaystackModal({
                   type="password"
                   required
                   defaultValue="381"
-                  className="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs text-center font-mono"
+                  className="w-full bg-slate-50 border border-slate-200 p-2 rounded text-xs text-center font-mono"
                 />
               </div>
             </div>
@@ -97,7 +105,7 @@ export default function PaystackModal({
             type="submit"
             className="w-full text-white bg-teal-600 hover:bg-teal-700 font-bold py-2.5 rounded-lg text-xs cursor-pointer transition-all uppercase tracking-wide flex items-center justify-center gap-1.5"
           >
-            <span>🔒 Pay {shopConfig.currencySymbol}7,500.00</span>
+            <span>🔒 Pay {formattedAmount}</span>
           </button>
         </form>
       </div>

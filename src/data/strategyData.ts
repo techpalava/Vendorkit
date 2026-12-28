@@ -161,19 +161,24 @@ export const STRATEGY_SECTIONS: StrategySection[] = [
           </thead>
           <tbody class="divide-y divide-gray-100 text-gray-600">
             <tr>
-              <td class="p-2 font-semibold text-gray-800">Free / Starter</td>
-              <td class="p-2">₦0 / free</td>
-              <td class="p-2">Up to 8 products, standard template, watermarked checkout.</td>
+              <td class="p-2 font-semibold text-gray-800">Starter Free</td>
+              <td class="p-2">₦0 / forever</td>
+              <td class="p-2">Up to 15 products, 30 orders/mo, standard template, watermarked checkout.</td>
             </tr>
             <tr>
-              <td class="p-2 font-semibold text-emerald-800">Vendor Pro</td>
-              <td class="p-2">₦7,500 / mo ($10)</td>
-              <td class="p-2">Unlimited products, premium themes, no watermark, analytics dashboard, priority routing.</td>
+              <td class="p-2 font-semibold text-sky-800">Basic</td>
+              <td class="p-2">₦3,500 / mo (₦9k/qtr)</td>
+              <td class="p-2">Up to 50 products, unlimited orders, branded short link, sales dashboard, 15 AI captions/mo.</td>
             </tr>
             <tr>
-              <td class="p-2 font-semibold text-purple-800">Agency / Brand</td>
-              <td class="p-2">₦25,000 / mo ($35)</td>
-              <td class="p-2">Custom domains, dedicated inventory manager sync, webhook support, multi-agent WhatsApp numbers.</td>
+              <td class="p-2 font-semibold text-emerald-800">Pro</td>
+              <td class="p-2">₦9,000 / mo (₦24k/qtr)</td>
+              <td class="p-2">Up to 300 products, verified payment links, AI Logo &amp; 60 captions/mo, QR &amp; Story Posters, no watermark.</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-semibold text-purple-800">Premium / Enterprise</td>
+              <td class="p-2">₦20,000 / mo (₦55k/qtr)</td>
+              <td class="p-2">Unlimited products, unlimited AI Studio, multi-staff seats (up to 5), wholesale tiers, Custom Website upsell discount.</td>
             </tr>
           </tbody>
         </table>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Product, ShopConfig } from '../../types';
+import { PlanTierId, Product, ShopConfig } from '../../types';
 import { Eye, EyeOff, FolderKanban, PlusCircle, Sparkles, Tag, Trash } from 'lucide-react';
+import { getPlanById } from '../../data/pricingPlans';
 import { BULK_TEMPLATES, STOCK_CREATIVE_IMAGES } from './dashboardConstants';
 import { ShowConfirmFn, ShowToastFn } from './dashboardTypes';
 
@@ -8,6 +9,8 @@ interface CatalogTabProps {
   shopConfig: ShopConfig;
   products: Product[];
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
+  activePlan: PlanTierId;
+  onOpenUpgrade: () => void;
   showToast: ShowToastFn;
   showConfirm: ShowConfirmFn;
 }
@@ -16,9 +19,15 @@ export default function CatalogTab({
   shopConfig,
   products,
   setProducts,
+  activePlan,
+  onOpenUpgrade,
   showToast,
   showConfirm
 }: CatalogTabProps) {
+  const currentPlan = getPlanById(activePlan);
+  const maxProducts = currentPlan.maxProducts;
+  const isAtLimit = maxProducts !== null && products.length >= maxProducts;
+  const usagePct = maxProducts ? Math.min(100, Math.round((products.length / maxProducts) * 100)) : 0;
   const [newTitle, setNewTitle] = useState('');
   const [newPrice, setNewPrice] = useState('');
   const [newCategory, setNewCategory] = useState('Best Sellers');
@@ -44,6 +53,13 @@ export default function CatalogTab({
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newPrice) return;
+    if (maxProducts !== null && products.length >= maxProducts) {
+      showToast(
+        `You've reached the ${maxProducts}-product limit on ${currentPlan.name}. Upgrade to add more!`,
+        'error'
+      );
+      return;
+    }
 
     const freshProd: Product = {
       id: 'prod-' + Math.random().toString(36).substring(2, 9),
@@ -68,6 +84,15 @@ export default function CatalogTab({
   const handleBulkAddProducts = () => {
     const template = BULK_TEMPLATES.find(t => t.id === selectedBulkTemplateId);
     if (!template) return;
+
+    if (maxProducts !== null && products.length + template.items.length > maxProducts) {
+      const remaining = Math.max(0, maxProducts - products.length);
+      showToast(
+        `Bulk import needs ${template.items.length} slots, but ${currentPlan.name} has ${remaining} remaining (${products.length}/${maxProducts}). Upgrade to import more.`,
+        'error'
+      );
+      return;
+    }
 
     const qty = Number(bulkStockQty) || 15;
     const newItemsToAdd: Product[] = template.items.map(item => ({
@@ -427,6 +452,34 @@ export default function CatalogTab({
 
         {/* Active list column */}
         <div className="lg:col-span-3 space-y-4">
+          {/* Plan Capacity Bar */}
+          <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3 space-y-2" id="catalog-plan-capacity-bar">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+              <span className="font-mono font-bold text-slate-700">
+                Catalog Usage: {products.length} / {maxProducts === null ? 'Unlimited' : maxProducts} products ({currentPlan.name})
+              </span>
+              {(isAtLimit || usagePct >= 80) && (
+                <button
+                  type="button"
+                  onClick={onOpenUpgrade}
+                  className="text-[10px] font-bold text-emerald-700 hover:text-emerald-800 underline cursor-pointer"
+                >
+                  Upgrade Plan →
+                </button>
+              )}
+            </div>
+            {maxProducts !== null && (
+              <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    isAtLimit ? 'bg-rose-500' : usagePct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`}
+                  style={{ width: `${usagePct}%` }}
+                />
+              </div>
+            )}
+          </div>
+
           <div className="flex justify-between items-center bg-slate-100 p-3 rounded-xl border border-slate-200/50">
             <span className="text-[10px] font-mono font-bold text-slate-700 uppercase">
               LIVE CATALOG ITEMS ({products.length})
