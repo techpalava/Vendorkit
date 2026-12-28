@@ -91,8 +91,15 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   const handleFinalize = () => {
+    const sanitizedSlug = (storeSlug || storeName)
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_]+/g, '-');
+
     const freshShopConfig: ShopConfig = {
       name: storeName,
+      slug: sanitizedSlug,
       niche: selectedNiche,
       phone: whatsappPhone,
       currency: selectedCurrency.code,
@@ -422,7 +429,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
 
         {/* WhatsApp Affiliation Disclaimer Footer */}
-        <div className="border-t border-slate-100 mt-6 pt-4 text-center text-[9px] text-slate-450 leading-relaxed font-sans select-none">
+        <div className="border-t border-slate-100 mt-6 pt-4 text-center text-[9px] text-slate-400 leading-relaxed font-sans select-none">
           <strong>Independent SaaS Disclaimer:</strong> Wa.Store is an independent tool builder. We are not affiliated with, authorized, sponsored, endorsed, or in any way officially connected with WhatsApp LLC or Meta Platforms, Inc.
         </div>
 

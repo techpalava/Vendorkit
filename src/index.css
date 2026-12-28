@@ -40,3 +40,53 @@
   animation: spin 8s linear infinite;
 }
 
+/* Scoped dark mode for VendorDashboard when appTheme === 'dark' */
+#vendor-admin-dashboard.dashboard-dark {
+  background-color: #0f172a;
+  border-color: #1e293b;
+  color: #e2e8f0;
+}
+
+#vendor-admin-dashboard.dashboard-dark .bg-white {
+  background-color: #1e293b;
+}
+
+#vendor-admin-dashboard.dashboard-dark .bg-slate-50,
+#vendor-admin-dashboard.dashboard-dark .bg-slate-100 {
+  background-color: #0f172a;
+}
+
+#vendor-admin-dashboard.dashboard-dark .bg-slate-200\/55,
+#vendor-admin-dashboard.dashboard-dark .bg-slate-200\/50 {
+  background-color: rgba(30, 41, 59, 0.9);
+}
+
+#vendor-admin-dashboard.dashboard-dark .border-slate-100,
+#vendor-admin-dashboard.dashboard-dark .border-slate-200,
+#vendor-admin-dashboard.dashboard-dark .border-slate-200\/60 {
+  border-color: #334155;
+}
+
+#vendor-admin-dashboard.dashboard-dark .text-slate-900,
+#vendor-admin-dashboard.dashboard-dark .text-slate-800 {
+  color: #f8fafc;
+}
+
+#vendor-admin-dashboard.dashboard-dark .text-slate-700,
+#vendor-admin-dashboard.dashboard-dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+#vendor-admin-dashboard.dashboard-dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+#vendor-admin-dashboard.dashboard-dark input,
+#vendor-admin-dashboard.dashboard-dark select,
+#vendor-admin-dashboard.dashboard-dark textarea {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+

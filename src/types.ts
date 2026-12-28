@@ -1,5 +1,6 @@
 export interface ShopConfig {
   name: string;
+  slug?: string;
   niche: string;
   phone: string;
   currency: string;

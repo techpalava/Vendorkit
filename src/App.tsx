@@ -130,6 +130,7 @@ export default function App() {
   // Switch between workspace presentation blocks (dashboard vs strategic deck)
   const [workspacePanel, setWorkspacePanel] = useState<'admin' | 'pitch'>('admin');
   const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   // Dynamic SEO metadata based on user context
   let pageTitle = "Wa.Store Builder | WhatsApp Storefront & Catalog SaaS Creator";
@@ -197,7 +198,7 @@ export default function App() {
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
                 <button
                   onClick={() => setScreen('onboarding')}
-                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-8 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-550/10 cursor-pointer text-sm"
+                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-8 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer text-sm"
                 >
                   Create Your Store In 2 Mins
                   <MoveRight className="w-4 h-4" />
@@ -206,6 +207,7 @@ export default function App() {
                   onClick={() => {
                     setShopConfig({
                       name: "Gidi Thrifting Hub",
+                      slug: "gidi-thrifting-hub",
                       niche: "thrift",
                       phone: "+2348083921124",
                       currency: "NGN",
@@ -215,7 +217,7 @@ export default function App() {
                     });
                     setScreen('workspace');
                   }}
-                  className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 font-semibold border border-slate-750 text-slate-200 py-3.5 px-6 rounded-xl text-xs transition-all cursor-pointer text-center"
+                  className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 font-semibold border border-slate-700 text-slate-200 py-3.5 px-6 rounded-xl text-xs transition-all cursor-pointer text-center"
                 >
                   🚀 See Live Sandbox Demo
                 </button>
@@ -513,11 +515,7 @@ export default function App() {
                 {appTheme === 'dark' ? '☀️ Light' : '🌙 Dark'}
               </button>
               <button
-                onClick={() => {
-                  if(confirm("Exit back to marketing deck? Your current workspace draft will clear.")) {
-                    setScreen('landing');
-                  }
-                }}
+                onClick={() => setShowExitConfirm(true)}
                 className={`text-[10px] font-mono border py-1.5 px-3 rounded-xl cursor-pointer ${
                   appTheme === 'dark' 
                     ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
@@ -544,6 +542,7 @@ export default function App() {
                     setProducts={setProducts}
                     orders={orders}
                     setOrders={setOrders}
+                    appTheme={appTheme}
                   />
                 </div>
               ) : (
@@ -580,6 +579,38 @@ export default function App() {
             </div>
 
           </div>
+
+          {showExitConfirm && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
+              <div className={`max-w-sm w-full rounded-2xl border p-5 shadow-2xl space-y-4 ${
+                appTheme === 'dark' ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+              }`}>
+                <h3 className="text-sm font-bold">Exit back to marketing deck?</h3>
+                <p className={`text-xs leading-relaxed ${appTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Your current workspace draft will reset if you leave the workbench.
+                </p>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    onClick={() => setShowExitConfirm(false)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                      appTheme === 'dark' ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    Stay in Workbench
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowExitConfirm(false);
+                      setScreen('landing');
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                  >
+                    Exit Workbench
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       )}

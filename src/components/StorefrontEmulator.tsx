@@ -35,7 +35,10 @@ export default function StorefrontEmulator({ shopConfig, products, onOrderProces
     ? visibleProducts 
     : visibleProducts.filter(p => p.category === activeCategory);
 
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
   const addToCart = (product: Product) => {
+    if (!product.inStock) return;
     setCart(prev => {
       const existing = prev.find(item => item.product.id === product.id);
       if (existing) {
@@ -74,9 +77,10 @@ export default function StorefrontEmulator({ shopConfig, products, onOrderProces
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!buyerName || !buyerPhone || (deliveryType === 'delivery' && !buyerAddress)) {
-      alert("Please provide all required delivery details.");
+      setCheckoutError("Please provide all required delivery details.");
       return;
     }
+    setCheckoutError(null);
 
     // Compile Wa structured message text
     const shopPhoneFormatted = shopConfig.phone.startsWith('+') ? shopConfig.phone.substring(1) : shopConfig.phone;
@@ -213,16 +217,20 @@ _Message compiled automatically via and powered by Wa.Store_`;
           <div className="grid grid-cols-2 gap-3 pb-16">
             {filteredProducts.map((p) => (
               <div key={p.id} className="bg-white border border-slate-100 rounded-2xl overflow-hidden p-2 flex flex-col justify-between shadow-xs relative">
-                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-[8px] font-bold text-slate-600 px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5">
-                  <ShieldCheck className="w-2.5 h-2.5 text-emerald-500" />
-                  In Stock
+                <span className={`absolute top-3 left-3 z-10 backdrop-blur-xs text-[8px] font-bold px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5 ${
+                  p.inStock
+                    ? 'bg-white/90 text-slate-600'
+                    : 'bg-rose-50/95 text-rose-600 border border-rose-200/70'
+                }`}>
+                  <ShieldCheck className={`w-2.5 h-2.5 ${p.inStock ? 'text-emerald-500' : 'text-rose-500'}`} />
+                  {p.inStock ? 'In Stock' : 'Out of Stock'}
                 </span>
                 
                 <div className="aspect-square bg-slate-50 rounded-xl overflow-hidden mb-2 relative">
                   <img 
                     src={p.imageUrl} 
                     alt={p.title} 
-                    className="w-full h-full object-cover" 
+                    className={`w-full h-full object-cover transition-opacity ${p.inStock ? '' : 'opacity-60 grayscale-[30%]'}`}
                     referrerPolicy="no-referrer"
                   />
                 </div>
@@ -240,11 +248,16 @@ _Message compiled automatically via and powered by Wa.Store_`;
 
                 <button
                   onClick={() => addToCart(p)}
-                  className="w-full text-white text-[10px] py-1.5 px-2 rounded-xl mt-2 font-bold cursor-pointer transition-all hover:opacity-90 active:scale-95 flex items-center justify-center gap-1"
-                  style={{ backgroundColor: shopConfig.themeColor }}
+                  disabled={!p.inStock}
+                  className={`w-full text-[10px] py-1.5 px-2 rounded-xl mt-2 font-bold transition-all flex items-center justify-center gap-1 ${
+                    p.inStock
+                      ? 'text-white cursor-pointer hover:opacity-90 active:scale-95'
+                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                  }`}
+                  style={p.inStock ? { backgroundColor: shopConfig.themeColor } : undefined}
                 >
                   <ShoppingCart className="w-3 h-3" />
-                  Add to Cart
+                  {p.inStock ? 'Add to Cart' : 'Out of Stock'}
                 </button>
               </div>
             ))}
@@ -271,7 +284,7 @@ _Message compiled automatically via and powered by Wa.Store_`;
             className="flex items-center gap-1.5 text-white font-bold text-xs py-2 px-4 rounded-xl shadow-md cursor-pointer transition-all active:scale-95"
             style={{ 
               backgroundColor: shopConfig.themeColor,
-              shadowColor: hex2rgba(shopConfig.themeColor, 0.4) 
+              boxShadow: `0 4px 14px 0 ${hex2rgba(shopConfig.themeColor, 0.4)}`
             }}
           >
             Checkout ({cartCount})
@@ -424,6 +437,12 @@ _Message compiled automatically via and powered by Wa.Store_`;
                 </div>
               </div>
             </div>
+
+            {checkoutError && (
+              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-[10px] font-semibold text-rose-700">
+                {checkoutError}
+              </div>
+            )}
 
             <button
               type="submit"
