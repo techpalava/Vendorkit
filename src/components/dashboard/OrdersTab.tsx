@@ -32,6 +32,20 @@ export default function OrdersTab({
     setOrders(prev => prev.map(o => (o.id === orderId ? { ...o, status } : o)));
   };
 
+  const handleTogglePaymentVerified = (orderId: string) => {
+    setOrders(prev =>
+      prev.map(o => {
+        if (o.id !== orderId) return o;
+        const nextVerified = !o.paymentVerified;
+        return {
+          ...o,
+          paymentVerified: nextVerified,
+          paymentRef: nextVerified ? o.paymentRef || `VK-MAN-${Math.floor(100000 + Math.random() * 900000)}` : o.paymentRef
+        };
+      })
+    );
+  };
+
   const handleOrderPresetChange = (
     preset: 'all' | 'today' | 'week' | 'month' | 'last_month' | '30days' | 'custom',
     customStart?: string,
@@ -347,7 +361,7 @@ export default function OrdersTab({
                 </span>
 
                 <div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-mono text-[10px] text-slate-400 font-bold">
                       ID: {o.id.toUpperCase()}
                     </span>
@@ -366,13 +380,22 @@ export default function OrdersTab({
                     >
                       {o.status === 'confirmed' ? 'READY TO PROCESS' : o.status.toUpperCase()}
                     </span>
+                    <span
+                      className={`text-[8.5px] px-2 py-0.5 rounded font-mono font-bold uppercase ${
+                        o.paymentVerified
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                      }`}
+                    >
+                      {o.paymentVerified ? '✅ VERIFIED PAID' : '⚠️ UNVERIFIED TRANSFER'}
+                    </span>
                   </div>
 
                   <div className="mt-2.5">
                     <h4 className="font-extrabold text-xs text-slate-800">{o.customerName}</h4>
                     <p className="text-[10px] text-slate-500 font-mono mt-0.5">{o.customerPhone}</p>
                     <p className="text-[10px] text-slate-600 italic font-mono mt-1 max-w-full truncate bg-slate-50 px-2 py-1 rounded md:max-w-xs">
-                      📍 {o.customerAddress}
+                      📍 {o.customerAddress}{o.deliveryZone ? ` • ${o.deliveryZone}` : ''}
                     </p>
                   </div>
 
@@ -443,11 +466,34 @@ export default function OrdersTab({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
+                    {!o.paymentVerified && (
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePaymentVerified(o.id)}
+                        className="w-full text-[10px] py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-lg flex items-center justify-center gap-1.5 cursor-pointer font-sans"
+                      >
+                        🛡️ Mark Bank Transfer Verified (Safe to Dispatch)
+                      </button>
+                    )}
+
+                    {(o.status === 'confirmed' || o.status === 'dispatched') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const riderPacket = `🛵 *DISPATCH RIDER PACKET* [${shopConfig.name}]\n\n*Order ID:* #${o.id.toUpperCase()}\n*Pickup From:* ${shopConfig.name} (${shopConfig.phone})\n*Deliver To:* ${o.customerName}\n📞 *Customer Phone:* ${o.customerPhone}\n📍 *Drop-off Address:* ${o.customerAddress}${o.deliveryZone ? ` (${o.deliveryZone})` : ''}\n\n*Items:*\n${o.items.map(i => `• ${i.title} x${i.quantity}`).join('\n')}\n\n💰 *Collection Rule:* ${o.paymentVerified ? '✅ PREPAID & VERIFIED — DO NOT COLLECT CASH' : `COLLECT ${shopConfig.currencySymbol}${o.totalPrice.toLocaleString()} ON DELIVERY`}`;
+                          onCopyClipboard(riderPacket);
+                        }}
+                        className="w-full text-[10px] py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold rounded-lg flex items-center justify-center gap-1.5 cursor-pointer font-sans"
+                      >
+                        🛵 Copy Rider Dispatch Packet
+                      </button>
+                    )}
+
                     <button
                       onClick={() => {
-                        const receiptMsg = `🧾 *ORDER CONFIRMATION* 🧾\n\nHello *${o.customerName}*! Thank you for shopping with *${shopConfig.name}* ✨\n\n*Order ID:* #${o.id.toUpperCase()}\n*Status:* ${o.status.toUpperCase()}\n\n*Order Summary:*\n${o.items
+                        const receiptMsg = `🧾 *ORDER CONFIRMATION* 🧾\n\nHello *${o.customerName}*! Thank you for shopping with *${shopConfig.name}* ✨\n\n*Order ID:* #${o.id.toUpperCase()}\n*Status:* ${o.status.toUpperCase()}\n*Payment:* ${o.paymentVerified ? `✅ VERIFIED PAID${o.paymentRef ? ` (${o.paymentRef})` : ''}` : '⏳ PENDING TRANSFER CONFIRMATION'}\n\n*Order Summary:*\n${o.items
                           .map(item => `▫️ ${item.title} (x${item.quantity}) - ${shopConfig.currencySymbol}${item.price.toLocaleString()}`)
-                          .join('\n')}\n\n*Total Amount:* ${shopConfig.currencySymbol}${o.totalPrice.toLocaleString()}\n*Payment Method:* ${o.paymentMethod.toUpperCase()}\n\n*Delivery Details:*\n📍 ${o.customerAddress}\n\nWe will update you once your order is dispatched. Let us know if you have any questions! 🙏`;
+                          .join('\n')}\n\n*Total Amount:* ${shopConfig.currencySymbol}${o.totalPrice.toLocaleString()}\n\n*Delivery Details:*\n📍 ${o.customerAddress}\n\nWe will update you once your order is dispatched. Let us know if you have any questions! 🙏`;
                         onCopyClipboard(receiptMsg);
                       }}
                       className="w-full text-[10px] py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold rounded-lg flex items-center justify-center gap-1.5 cursor-pointer font-sans"

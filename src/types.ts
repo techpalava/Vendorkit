@@ -56,7 +56,11 @@ export interface Order {
   customerPhone: string;
   customerAddress: string;
   deliveryType: 'delivery' | 'pickup';
+  deliveryZone?: string;
+  deliveryFee?: number;
   paymentMethod: 'whatsapp_confirm' | 'payment_link';
+  paymentVerified?: boolean;
+  paymentRef?: string;
   items: {
     productId: string;
     title: string;

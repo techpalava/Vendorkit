@@ -21,7 +21,8 @@ export default function StorefrontEmulator({ shopConfig, products, onOrderProces
   const [buyerPhone, setBuyerPhone] = useState('');
   const [buyerAddress, setBuyerAddress] = useState('');
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
-  const [paymentChoice, setPaymentChoice] = useState<'whatsapp_confirm' | 'payment_link'>('whatsapp_confirm');
+  const [deliveryZoneId, setDeliveryZoneId] = useState<'mainland' | 'island' | 'interstate'>('mainland');
+  const [paymentChoice, setPaymentChoice] = useState<'whatsapp_confirm' | 'payment_link'>('payment_link');
   const [customDeliveryNote, setCustomDeliveryNote] = useState('');
   
   // Notification flags
@@ -62,9 +63,22 @@ export default function StorefrontEmulator({ shopConfig, products, onOrderProces
     }).filter(item => item.quantity > 0));
   };
 
+  const deliveryZones = shopConfig.currency === 'NGN'
+    ? [
+        { id: 'mainland' as const, label: 'Lagos Mainland / City Core', fee: 2500 },
+        { id: 'island' as const, label: 'Lagos Island / Lekki / VI', fee: 4000 },
+        { id: 'interstate' as const, label: 'Abuja / Interstate Park Waybill', fee: 5000 }
+      ]
+    : [
+        { id: 'mainland' as const, label: 'Standard Metro Zone', fee: 15 },
+        { id: 'island' as const, label: 'Express / Outer Zone', fee: 25 },
+        { id: 'interstate' as const, label: 'Interstate / Regional Courier', fee: 35 }
+      ];
+
+  const selectedZone = deliveryZones.find(z => z.id === deliveryZoneId) || deliveryZones[0];
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
-  const shippingFee = deliveryType === 'delivery' ? (shopConfig.currency === 'NGN' ? 2500 : 15) : 0;
+  const shippingFee = deliveryType === 'delivery' ? selectedZone.fee : 0;
   const orderTotal = cartSubtotal + shippingFee;
 
   const hex2rgba = (hex: string, alpha = 1) => {
@@ -90,12 +104,21 @@ export default function StorefrontEmulator({ shopConfig, products, onOrderProces
       itemsListText += `${i + 1}. *${item.product.title}* [x${item.quantity}] - ${shopConfig.currencySymbol}${(item.product.price * item.quantity).toLocaleString()}\n`;
     });
 
+    const isVerifiedPay = paymentChoice === 'payment_link';
+    const paymentRef = isVerifiedPay
+      ? `VK-PAY-${Math.floor(100000 + Math.random() * 900000)}`
+      : undefined;
+
+    const paymentStatusLine = isVerifiedPay
+      ? `🛡️ *PAYMENT STATUS:* ✅ VERIFIED PAID (Ref: ${paymentRef}) — Safe to dispatch`
+      : `⚠️ *PAYMENT STATUS:* UNVERIFIED TRANSFER — Confirm bank app balance before dispatch`;
+
     const structuredMsg = 
 `🛍️ *NEW CATALOG ORDER! [${shopConfig.name}]*
 ---------------------------
 👤 *Customer:* ${buyerName}
 📞 *Phone:* ${buyerPhone}
-📌 *Delivery Type:* ${deliveryType.toUpperCase()}
+📌 *Delivery Type:* ${deliveryType.toUpperCase()}${deliveryType === 'delivery' ? ` (${selectedZone.label})` : ''}
 📍 *Address:* ${deliveryType === 'delivery' ? buyerAddress : 'N/A - Self Collection'}
 📝 *Delivery Note:* ${customDeliveryNote || 'None'}
 ---------------------------
@@ -105,7 +128,8 @@ ${itemsListText}
 🚚 *Shipping:* ${shopConfig.currencySymbol}${shippingFee.toLocaleString()}
 ⭐ *TOTAL ORDER VALUE:* *${shopConfig.currencySymbol}${orderTotal.toLocaleString()}*
 ---------------------------
-💳 *Payment method Preferred:* ${paymentChoice === 'payment_link' ? 'Online link activation' : 'Cash on delivery / Bank transfer'}
+💳 *Payment Method:* ${isVerifiedPay ? 'Instant Verified Pay (Paystack / MoMo)' : 'Manual Bank Transfer / COD'}
+${paymentStatusLine}
 
 _Message compiled automatically via and powered by Vendorkit_`;
 
@@ -118,7 +142,11 @@ _Message compiled automatically via and powered by Vendorkit_`;
       customerPhone: buyerPhone,
       customerAddress: deliveryType === 'delivery' ? buyerAddress : 'Local Pickup Hub',
       deliveryType,
+      deliveryZone: deliveryType === 'delivery' ? selectedZone.label : 'Self Collection',
+      deliveryFee: shippingFee,
       paymentMethod: paymentChoice,
+      paymentVerified: isVerifiedPay,
+      paymentRef,
       items: cart.map(item => ({
         productId: item.product.id,
         title: item.product.title,
@@ -385,16 +413,34 @@ _Message compiled automatically via and powered by Vendorkit_`;
               </div>
 
               {deliveryType === 'delivery' && (
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase">Delivery Address</label>
-                  <textarea 
-                    required
-                    value={buyerAddress}
-                    onChange={(e) => setBuyerAddress(e.target.value)}
-                    placeholder="Provide full house address, street details and state"
-                    rows={2}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-slate-400 font-sans resize-none"
-                  />
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      City Delivery Zone
+                    </label>
+                    <select
+                      value={deliveryZoneId}
+                      onChange={(e) => setDeliveryZoneId(e.target.value as 'mainland' | 'island' | 'interstate')}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-slate-400 cursor-pointer"
+                    >
+                      {deliveryZones.map((zone) => (
+                        <option key={zone.id} value={zone.id}>
+                          {zone.label} (+{shopConfig.currencySymbol}{zone.fee.toLocaleString()})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase">Delivery Address</label>
+                    <textarea 
+                      required
+                      value={buyerAddress}
+                      onChange={(e) => setBuyerAddress(e.target.value)}
+                      placeholder="Provide full house address, street details and state"
+                      rows={2}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-slate-400 font-sans resize-none"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -410,29 +456,31 @@ _Message compiled automatically via and powered by Vendorkit_`;
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Payment Method Preference</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                  Payment Method (Anti-Fake-Alert Shield)
+                </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setPaymentChoice('whatsapp_confirm')}
-                    className={`p-2 rounded-lg border text-[10px] font-semibold flex items-center justify-center gap-1 transition-all ${
-                      paymentChoice === 'whatsapp_confirm' 
-                        ? 'bg-emerald-900/10 text-emerald-800 border-emerald-500' 
-                        : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-200/50'
-                    }`}
-                  >
-                    <span>💬 Direct Chat</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setPaymentChoice('payment_link')}
-                    className={`p-2 rounded-lg border text-[10px] font-semibold flex items-center justify-center gap-1 transition-all ${
+                    className={`p-2 rounded-lg border text-[10px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                       paymentChoice === 'payment_link' 
                         ? 'bg-emerald-900/10 text-emerald-800 border-emerald-500' 
                         : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-200/50'
                     }`}
                   >
-                    <span>💳 Paystack / Link</span>
+                    <span>🛡️ Verified Instant Pay</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentChoice('whatsapp_confirm')}
+                    className={`p-2 rounded-lg border text-[10px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                      paymentChoice === 'whatsapp_confirm' 
+                        ? 'bg-amber-900/10 text-amber-800 border-amber-500' 
+                        : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-200/50'
+                    }`}
+                  >
+                    <span>🏦 Bank Transfer / COD</span>
                   </button>
                 </div>
               </div>

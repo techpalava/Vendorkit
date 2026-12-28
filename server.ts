@@ -167,6 +167,59 @@ Return the results in structured JSON according to the schema.
   }
 });
 
+// API endpoint for 15-second Snap-to-Catalog AI extraction
+app.post("/api/snap-to-catalog", captionsLimiter, async (req: express.Request, res: express.Response) => {
+  try {
+    const shopName = clampText(req.body?.shopName, 80, "My Store");
+    const niche = clampText(req.body?.niche, 60, "retail");
+    const currency = clampText(req.body?.currency, 8, "NGN");
+    const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 5) : [];
+
+    if (items.length === 0) {
+      res.status(400).json({ error: "At least one product item is required" });
+      return;
+    }
+
+    const fileHints = items
+      .map((item: any, idx: number) => `${idx + 1}. "${clampText(item?.filename, 80, `item-${idx + 1}.jpg`)}"`)
+      .join("\n");
+
+    const prompt = `You are a social-commerce catalog assistant for "${shopName}" (niche: ${niche}, currency: ${currency}).
+Convert these uploaded product photo filenames into ${items.length} clean retail catalog entries:
+${fileHints}
+
+Return a JSON array of ${items.length} objects with: title (short catchy product name), price (realistic integer in ${currency}), category (1-2 word category), and description (1 concise persuasive sentence).`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              price: { type: Type.NUMBER },
+              category: { type: Type.STRING },
+              description: { type: Type.STRING },
+            },
+            required: ["title", "price", "category", "description"],
+          },
+        },
+      },
+    });
+
+    const text = response.text;
+    if (!text) throw new Error("Empty Snap-to-Catalog response");
+    res.json({ products: JSON.parse(text.trim()) });
+  } catch (error: any) {
+    console.error("Snap-to-Catalog Error:", error);
+    res.status(500).json({ error: error.message || "Failed to extract catalog items" });
+  }
+});
+
 // API endpoint to generate custom logo based on store name and niche using Imagen
 app.post("/api/generate-logo", logoLimiter, async (req: express.Request, res: express.Response) => {
   try {

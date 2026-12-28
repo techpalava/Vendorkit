@@ -331,6 +331,39 @@ export default function App() {
                   </p>
                 </div>
               </div>
+
+              {/* Why Vendorkit Beats Free Alternatives */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto pt-4">
+                <div className="p-5 bg-slate-900/80 rounded-2xl border border-slate-800 space-y-2">
+                  <span className="inline-flex items-center text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                    🛡️ ANTI-FAKE-ALERT SHIELD
+                  </span>
+                  <h4 className="text-sm font-bold text-white">Kill Fake Transfer Screenshots</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Instant verified checkout badges (<code className="text-emerald-300">✅ VERIFIED PAID</code>) vs. flagged unverified transfers so you never dispatch to scammers.
+                  </p>
+                </div>
+
+                <div className="p-5 bg-slate-900/80 rounded-2xl border border-slate-800 space-y-2">
+                  <span className="inline-flex items-center text-[10px] font-mono font-bold text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-full border border-sky-500/20">
+                    📸 15-SEC SNAP-TO-CATALOG
+                  </span>
+                  <h4 className="text-sm font-bold text-white">Photos to Storefront in 1 Tap</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Skip manual typing—drop phone gallery photos and let AI auto-fill product titles, categories, and descriptions in seconds.
+                  </p>
+                </div>
+
+                <div className="p-5 bg-slate-900/80 rounded-2xl border border-slate-800 space-y-2">
+                  <span className="inline-flex items-center text-[10px] font-mono font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                    🛵 ZONE DELIVERY & RIDER PACKET
+                  </span>
+                  <h4 className="text-sm font-bold text-white">1-Tap Dispatch Rider Handoff</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Auto-calculate Mainland, Island, or Interstate delivery fees at checkout and copy a ready-to-send rider packet on confirmed orders.
+                  </p>
+                </div>
+              </div>
             </div>
           </section>
 
