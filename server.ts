@@ -10,7 +10,50 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "100kb" }));
+
+// Baseline security headers
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  next();
+});
+
+// Lightweight in-memory rate limiter for AI endpoints
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const now = Date.now();
+    const key = req.ip || "unknown";
+    const entry = hits.get(key);
+
+    if (!entry || now > entry.resetAt) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+
+    if (entry.count >= maxRequests) {
+      const retrySeconds = Math.ceil((entry.resetAt - now) / 1000);
+      res.setHeader("Retry-After", String(retrySeconds));
+      res.status(429).json({ error: "Too many requests. Please wait a moment and try again." });
+      return;
+    }
+
+    entry.count += 1;
+    next();
+  };
+}
+
+const captionsLimiter = createRateLimiter(20, 15 * 60 * 1000);
+const logoLimiter = createRateLimiter(10, 15 * 60 * 1000);
+
+function clampText(value: unknown, maxLength: number, fallback = ""): string {
+  if (typeof value !== "string") return fallback;
+  return value.trim().slice(0, maxLength);
+}
 
 // Initialize Gemini SDK with telemetry headers
 const ai = new GoogleGenAI({
@@ -28,9 +71,15 @@ app.get("/api/health", (req, res) => {
 });
 
 // API endpoint to generate promotional WhatsApp Status captions
-app.post("/api/generate-captions", async (req: express.Request, res: express.Response) => {
+app.post("/api/generate-captions", captionsLimiter, async (req: express.Request, res: express.Response) => {
   try {
-    const { shopName, slogan, niche, phone, products, vibe, currencySymbol } = req.body;
+    const shopName = clampText(req.body?.shopName, 80);
+    const slogan = clampText(req.body?.slogan, 160, "Direct Ordering on WhatsApp");
+    const niche = clampText(req.body?.niche, 60, "Bespoke Goods");
+    const phone = clampText(req.body?.phone, 30, "N/A");
+    const vibe = clampText(req.body?.vibe, 30, "General Promo");
+    const currencySymbol = clampText(req.body?.currencySymbol, 8, "₦");
+    const products = Array.isArray(req.body?.products) ? req.body.products : [];
 
     if (!shopName) {
       res.status(400).json({ error: "Shop name is required" });
@@ -38,9 +87,14 @@ app.post("/api/generate-captions", async (req: express.Request, res: express.Res
     }
 
     // Prepare a descriptive context about the products
-    const productContext = (products || [])
+    const productContext = products
       .slice(0, 4)
-      .map((p: any) => `- ${p.title}: ${currencySymbol || ""}${Number(p.price).toLocaleString()} (${p.description || ""})`)
+      .map((p: any) => {
+        const title = clampText(p?.title, 80, "Product");
+        const price = Number.isFinite(Number(p?.price)) ? Number(p.price).toLocaleString() : "0";
+        const desc = clampText(p?.description, 140);
+        return `- ${title}: ${currencySymbol}${price} (${desc})`;
+      })
       .join("\n");
 
     const prompt = `
@@ -114,9 +168,11 @@ Return the results in structured JSON according to the schema.
 });
 
 // API endpoint to generate custom logo based on store name and niche using Imagen
-app.post("/api/generate-logo", async (req: express.Request, res: express.Response) => {
+app.post("/api/generate-logo", logoLimiter, async (req: express.Request, res: express.Response) => {
   try {
-    const { shopName, niche, style } = req.body;
+    const shopName = clampText(req.body?.shopName, 80);
+    const niche = clampText(req.body?.niche, 60, "general storefront");
+    const style = clampText(req.body?.style, 24, "minimalist");
 
     if (!shopName) {
       res.status(400).json({ error: "Shop name is required" });
