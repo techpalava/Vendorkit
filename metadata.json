@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp Store Builder",
+  "description": "A modern SaaS platform and sandbox enabling African online vendors to instantly build elegant, mobile-first storefronts that connect directly to WhatsApp checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

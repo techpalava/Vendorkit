@@ -1,0 +1,589 @@
+import React, { useState } from 'react';
+import OnboardingFlow from './components/OnboardingFlow';
+import StorefrontEmulator from './components/StorefrontEmulator';
+import VendorDashboard from './components/VendorDashboard';
+import SaaSStrategyPortal from './components/SaaSStrategyPortal';
+import Helmet from './components/Helmet';
+import { ShopConfig, Product, Order } from './types';
+import { 
+  ShoppingBag, Phone, Coins, Sparkles, MoveRight, CheckCircle2, 
+  ChevronRight, Laptop, MessageSquare, Store, BookOpen, AlertCircle, ArrowRight
+} from 'lucide-react';
+
+const TEAM_TESTIMONIALS = [
+  { quote: "Answering 'how much' or 'size available' used to take half of my day. Now I just copy my wa.store link onto my WhatsApp status. Buyers compile their carts, send me the ordered list, and pay instantly!", author: "Kemi Adeleke", role: "Thrift & Vintage clothing Seller, Lagos", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80" },
+  { quote: "Our wig orders jumped 30%. The customers love selecting items directly from an elegant mobile-native storefront layout, rather than scrolling through tedious chat logs.", author: "Naa Borley", role: "Premium Wigs Boutique, Accra", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&h=100&q=80" }
+];
+
+export default function App() {
+  const [screen, setScreen] = useState<'landing' | 'onboarding' | 'workspace'>('landing');
+  
+  // App state
+  const [shopConfig, setShopConfig] = useState<ShopConfig>({
+    name: "Melanin Glow",
+    niche: "skincare",
+    phone: "+2348083921124",
+    currency: "NGN",
+    currencySymbol: "₦",
+    slogan: "Melanin-friendly premium organic skincare blends.",
+    themeColor: "#075E54"
+  });
+
+  const [products, setProducts] = useState<Product[]>([
+    {
+      id: 'prod-1',
+      title: 'Organics Hydrating Glow Serum',
+      price: 12500,
+      category: 'Best Sellers',
+      imageUrl: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+      description: 'Provides absolute melanin skin hydration using pure vitamin C extracts.',
+      inStock: true,
+      stockRemaining: 1
+    },
+    {
+      id: 'prod-2',
+      title: 'Deep Pore Charcoal Clay Cleanser',
+      price: 8500,
+      category: 'New Launch',
+      imageUrl: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&q=80',
+      description: 'Deep organic clay extraction to unblock skin fatigue.',
+      inStock: true,
+      stockRemaining: 8
+    },
+    {
+      id: 'prod-3',
+      title: 'Broad Spectrum Melan-SPF 50+',
+      price: 15000,
+      category: 'Best Sellers',
+      imageUrl: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=600&q=80',
+      description: 'Zero white-cast daily protection. Optimized for melanin skin tones.',
+      inStock: true,
+      stockRemaining: 3
+    }
+  ]);
+
+  const [orders, setOrders] = useState<Order[]>([
+    {
+      id: 'ord-8x2d1',
+      customerName: 'Aisha Bello',
+      customerPhone: '+2348123894411',
+      customerAddress: 'Plot 18, Admiralty Way, Lekki Phase 1, Lagos',
+      deliveryType: 'delivery',
+      paymentMethod: 'whatsapp_confirm',
+      items: [
+        { productId: 'prod-1', title: 'Organics Hydrating Glow Serum', price: 12500, quantity: 2 },
+        { productId: 'prod-3', title: 'Broad Spectrum Melan-SPF 50+', price: 15000, quantity: 1 }
+      ],
+      totalPrice: 42500, // including 2500 default shipping
+      status: 'pending',
+      timestamp: '11:42 AM, Today',
+      dateString: new Date().toISOString().split('T')[0],
+      whatsappMessageContent: ''
+    }
+  ]);
+
+  // Handle completed onboarding
+  const handleOnboardingComplete = (newConfig: ShopConfig, firstProduct: Product) => {
+    setShopConfig(newConfig);
+    // Replace products lists with onboarded niche presets
+    setProducts([
+      firstProduct,
+      {
+        id: 'prod-sample-2',
+        title: 'Original Premium Niche Supplement',
+        price: Math.round(firstProduct.price * 1.4),
+        category: 'New Launch',
+        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+        description: 'Elite quality handpicked item from our specialized catalog collection.',
+        inStock: true,
+        stockRemaining: 15
+      }
+    ]);
+    
+    // Create first simulated tutorial order
+    setOrders([
+      {
+        id: 'ord-tutorial',
+        customerName: 'Abiodun Silva (Simulated customer)',
+        customerPhone: '+2348000111222',
+        customerAddress: 'Lagos Island, Lagos State',
+        deliveryType: 'delivery',
+        paymentMethod: 'whatsapp_confirm',
+        items: [
+          { productId: 'prod-first-onboard', title: firstProduct.title, price: firstProduct.price, quantity: 1 }
+        ],
+        totalPrice: firstProduct.price + (newConfig.currency === 'NGN' ? 2500 : 15),
+        status: 'pending',
+        timestamp: 'Just now',
+        dateString: new Date().toISOString().split('T')[0],
+        whatsappMessageContent: 'Simulated Order'
+      }
+    ]);
+
+    setScreen('workspace');
+  };
+
+  const handleOrderProcessed = (newOrder: Order) => {
+    setOrders(prev => [newOrder, ...prev]);
+  };
+
+  // Switch between workspace presentation blocks (dashboard vs strategic deck)
+  const [workspacePanel, setWorkspacePanel] = useState<'admin' | 'pitch'>('admin');
+  const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
+
+  // Dynamic SEO metadata based on user context
+  let pageTitle = "Wa.Store Builder | WhatsApp Storefront & Catalog SaaS Creator";
+  let pageDescription = "Instantly build beautiful, mobile-friendly catalog web storefronts synced directly to your WhatsApp. Fast checkout, zero order logs chaos, and optimized search discoverability.";
+  let pageKeywords = "whatsapp e-commerce, wa store, storefront, digital catalog, mobile retail, whatsapp seller, lagos commerce, accra boutiques";
+
+  if (screen === 'onboarding') {
+    pageTitle = "Onboarding | Set Up Your Wa.Store Brand";
+    pageDescription = "Create your digital WhatsApp menu selection configurations, delivery pricing, currency formats, and start receiving clean checkout lists inside 2 seconds.";
+  } else if (screen === 'workspace') {
+    pageTitle = `${shopConfig.name} | Live Wa.Store Catalog`;
+    pageDescription = `${shopConfig.slogan || "Premium products available for immediate direct ordering via WhatsApp."} Delivery and self-checkout optimized for ${shopConfig.phone}.`;
+    pageKeywords = `${shopConfig.name}, whatsapp store, ${shopConfig.niche}, custom catalog, fast checkout, ${shopConfig.currency}`;
+  }
+
+  return (
+    <div className={`min-h-screen font-sans antialiased overflow-x-hidden ${appTheme === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-900'}`} id="applet-core-layout">
+      <Helmet title={pageTitle} description={pageDescription} keywords={pageKeywords} />
+      
+      {/* 1. SAAS MARKETING LANDING PAGE */}
+      {screen === 'landing' && (
+        <div className="relative animate-fadeIn">
+          {/* Subtle grid backdrop */}
+          <div className="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
+          
+          {/* Landing Header */}
+          <header className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center border-b border-slate-800 relative z-10">
+            <div className="flex items-center gap-2">
+              <span className="p-2 bg-emerald-600 rounded-xl text-white font-extrabold flex items-center justify-center font-mono text-sm shadow-md">
+                WA
+              </span>
+              <span className="font-extrabold font-sans text-white text-base tracking-tight">
+                Wa.Store <span className="text-emerald-400 font-normal">Builder</span>
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-6 text-xs text-slate-300 font-semibold">
+              <a href="#how-it-works" className="hover:text-white transition-all">How It Works</a>
+              <a href="#testimonials" className="hover:text-white transition-all">Testimonials</a>
+              <a href="#pricing" className="hover:text-white transition-all">Subscription</a>
+            </div>
+            <button
+              onClick={() => setScreen('onboarding')}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 px-4 rounded-xl flex items-center gap-1 cursor-pointer transition-all shadow-md shadow-emerald-500/10"
+            >
+              Get Started Free
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </header>
+
+          {/* Hero Banner Grid section */}
+          <section className="max-w-7xl mx-auto px-6 pt-16 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10" id="hero-banner">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-mono font-bold px-3 py-1.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                The Shopify & Linktree Simplicity for WhatsApp Business
+              </div>
+              <h1 className="text-4xl md:text-5xl font-extrabold font-sans text-white tracking-tight leading-[1.08] max-w-2xl">
+                Convert Your WhatsApp Status to a <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Fast Online Storefront</span>
+              </h1>
+              <p className="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed">
+                Empower your African small business or online boutique. Customers browse products, add to cart, and checkout directly into organized WhatsApp messages. No developer needed. Takes under 3 minutes.
+              </p>
+
+              {/* Action and social elements */}
+              <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+                <button
+                  onClick={() => setScreen('onboarding')}
+                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-8 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-550/10 cursor-pointer text-sm"
+                >
+                  Create Your Store In 2 Mins
+                  <MoveRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => {
+                    setShopConfig({
+                      name: "Gidi Thrifting Hub",
+                      niche: "thrift",
+                      phone: "+2348083921124",
+                      currency: "NGN",
+                      currencySymbol: "₦",
+                      slogan: "Handpicked premium vintage aesthetics.",
+                      themeColor: "#D97706"
+                    });
+                    setScreen('workspace');
+                  }}
+                  className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 font-semibold border border-slate-750 text-slate-200 py-3.5 px-6 rounded-xl text-xs transition-all cursor-pointer text-center"
+                >
+                  🚀 See Live Sandbox Demo
+                </button>
+              </div>
+
+              {/* Dynamic stats elements */}
+              <div className="grid grid-cols-3 gap-4 pt-8 border-t border-slate-800 max-w-md">
+                <div>
+                  <span className="text-xl font-mono font-extrabold text-white block">1.2 seconds</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">Storefront load speed</span>
+                </div>
+                <div>
+                  <span className="text-xl font-mono font-extrabold text-white block">18% Plus</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">Average DM checkout lift</span>
+                </div>
+                <div>
+                  <span className="text-xl font-mono font-extrabold text-white block">3,200+</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5 font-semibold">African SME vendors active</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Side interactive visual dashboard widget */}
+            <div className="lg:col-span-5 relative">
+              <div className="absolute inset-x-0 -top-12 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 shadow-2xl relative">
+                {/* Header mock */}
+                <div className="flex justify-between items-center pb-3 border-b border-slate-800 mb-4 text-xs font-mono">
+                  <span className="text-slate-400 text-[10px]">🔴 CONSUMER ORDERING SIMULATOR</span>
+                  <span className="text-emerald-400 font-bold">LIVE PREVIEW</span>
+                </div>
+                {/* Simple demo storefront view */}
+                <div className="space-y-3.5">
+                  <div className="flex gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <div className="w-12 h-12 rounded bg-slate-800 overflow-hidden shrink-0">
+                      <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=100&h=100&q=80" alt="Cleansing Serum" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start font-sans">
+                        <h4 className="font-bold text-xs truncate">Organic Glow Cleanser</h4>
+                        <span className="font-mono text-xs font-bold text-white">₦12,500</span>
+                      </div>
+                      <span className="text-[10px] text-emerald-400 font-mono mt-0.5 block flex items-center gap-1">✔ Size 100ml • In Stock</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-950/20 border border-emerald-500/20 p-4 rounded-xl space-y-2 font-mono text-[9.5px] leading-relaxed">
+                    <div className="text-emerald-400 font-bold border-b border-emerald-950 pb-1.5 flex justify-between">
+                      <span>📤 COMPILED WHATSAPP ORDER</span>
+                      <span>Ready-to-Send</span>
+                    </div>
+                    <p className="text-slate-300">
+                      🛍️ *NEW CART ORDER [Melanin Glow]*<br />
+                      👤 *Customer:* Abiodun Williams<br />
+                      🛒 *Items:* 1. Hydrating Glow Serum (x2) - ₦25,000<br />
+                      💰 *Total value:* ₦27,500 (with shipping)
+                    </p>
+                  </div>
+
+                  <button 
+                    onClick={() => setScreen('onboarding')}
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-all"
+                  >
+                    🚀 Try the Setup Wizard
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. THE PROBLEMS SECTION */}
+          <section className="bg-slate-950 py-20 px-6 border-t border-slate-800" id="how-it-works">
+            <div className="max-w-7xl mx-auto space-y-12">
+              <div className="text-center space-y-3 max-w-xl mx-auto">
+                <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">The Core SME Pain Point</span>
+                <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white font-sans">
+                  "How Much?", "Is it Available?", "Send Location"
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Stop answering repetitive questions. Let a beautifully aligned responsive dynamic website link assemble orders and check out right on your chat window.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div className="p-6 bg-slate-900 rounded-2xl border border-red-500/10">
+                  <span className="text-red-400 uppercase font-mono text-[10px] font-bold tracking-widest block mb-1">❌ THE MANUAL ROUTE</span>
+                  <h4 className="text-sm font-bold text-white mb-2">Tedious Manual Chats</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Sellers manually browse photo libraries, copy/paste price sheets, manually sum subtotals, and request addresses. High cart abandonment rates due to slow response delays.
+                  </p>
+                </div>
+
+                <div className="p-6 bg-slate-900 rounded-2xl border border-emerald-500/10">
+                  <span className="text-emerald-400 uppercase font-mono text-[10px] font-bold tracking-widest block mb-1">✔ THE WA.STORE WAY</span>
+                  <h4 className="text-sm font-bold text-white mb-2">Automated Ordering Conversions</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Sellers post their <code>wa.store/shop-name</code> link in status. Customers self-checkout, specify delivery metadata, packaging is compiled, and a single organized text message lands in your chat.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. TESTIMONIALS SECTION */}
+          <section className="py-20 px-6 border-t border-slate-800" id="testimonials">
+            <div className="max-w-7xl mx-auto space-y-12">
+              <div className="text-center max-w-lg mx-auto space-y-2">
+                <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">Successful Sellers</span>
+                <h2 className="text-2xl font-extrabold text-white">Loved by African Boutique Owners</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                {TEAM_TESTIMONIALS.map((t, idx) => (
+                  <div key={idx} className="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4 flex flex-col justify-between">
+                    <p className="text-xs text-slate-300 italic leading-relaxed">"{t.quote}"</p>
+                    <div className="flex items-center gap-3">
+                      <img src={t.avatar} alt={t.author} className="w-8 h-8 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                      <div>
+                        <h4 className="text-xs font-bold text-white">{t.author}</h4>
+                        <span className="text-[10px] text-slate-500 font-mono block">{t.role}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 3.5. SUBSCRIPTION PLANS SECTION */}
+          <section className="bg-slate-950 py-20 px-6 border-t border-slate-800" id="pricing">
+            <div className="max-w-7xl mx-auto space-y-12">
+              <div className="text-center max-w-lg mx-auto space-y-2">
+                <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold">MONETIZATION PLANS</span>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-white font-sans tracking-tight">
+                  Transparent, Simple Subscription
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Grow your business with no hidden costs. Scale your conversions with zero-friction checkout.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                {/* Plan Card 1 */}
+                <div className="bg-slate-900 border border-slate-800 p-8 rounded-2xl flex flex-col justify-between relative shadow-xs hover:border-slate-700 transition-[border,transform] duration-200">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold text-slate-500 block mb-1">STARTER</span>
+                    <h3 className="text-lg font-extrabold text-white">Starter Free Account</h3>
+                    <p className="text-xs text-slate-400 mt-1">Free standard mobile catalog mapping for micro businesses starting out.</p>
+                    
+                    <div className="my-6 text-3xl font-mono font-extrabold text-white">
+                      ₦0 <span className="text-xs font-sans text-slate-500 font-normal">/ month forever</span>
+                    </div>
+
+                    <ul className="space-y-3.5 text-xs text-slate-300 border-t border-slate-800/80 pt-6">
+                      <li className="flex items-center gap-2">✔ Mapping of up to 5 storefront products</li>
+                      <li className="flex items-center gap-2">✔ Standard catalog design & templates</li>
+                      <li className="flex items-center gap-2">✔ Direct outbound WhatsApp text</li>
+                      <li className="text-slate-500 line-through">✖ Custom domain link name support</li>
+                      <li className="text-slate-500 line-through">✖ AI automatic product descriptions</li>
+                    </ul>
+                  </div>
+
+                  <button
+                    onClick={() => setScreen('onboarding')}
+                    className="mt-8 w-full text-center text-slate-200 bg-slate-800 hover:bg-slate-700 font-bold text-xs py-3 rounded-xl cursor-pointer transition-all active:translate-y-[0.5px]"
+                  >
+                    Start Free Shop
+                  </button>
+                </div>
+
+                {/* Plan Card 2 */}
+                <div className="bg-slate-900 border-2 border-emerald-500 p-8 rounded-2xl flex flex-col justify-between relative shadow-lg shadow-emerald-500/5 hover:-translate-y-0.5 transition-all duration-200">
+                  <span className="absolute -top-3 right-4 bg-emerald-500 text-slate-950 font-extrabold text-[9px] font-mono py-1 px-3 rounded-full uppercase tracking-wider">
+                    SME Selection
+                  </span>
+                  
+                  <div>
+                    <span className="text-[10px] font-mono font-bold text-emerald-400 block mb-1">PRO</span>
+                    <h3 className="text-lg font-extrabold text-white flex items-center gap-1.5">
+                      Vendor Pro Tier
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-1">Unlock massive catalog sizes, automated marketing copy tools, and advanced reports.</p>
+                    
+                    <div className="my-6 text-3xl font-mono font-extrabold text-white flex items-baseline gap-1">
+                      ₦7,500 
+                      <span className="text-xs font-sans text-slate-500 font-normal">/ month</span>
+                    </div>
+
+                    <ul className="space-y-3.5 text-xs text-slate-300 border-t border-slate-800/80 pt-6">
+                      <li className="flex items-center gap-2">✔ Unlimited products catalog items mapping</li>
+                      <li className="flex items-center gap-2">✔ Premium color theme accents configurations</li>
+                      <li className="flex items-center gap-2">✔ AI status templates copy tools unlocked</li>
+                      <li className="flex items-center gap-2">✔ Standard user analytics tracking active</li>
+                      <li className="flex items-center gap-2">✔ Paystack online client direct links support</li>
+                    </ul>
+                  </div>
+
+                  <button
+                    onClick={() => setScreen('onboarding')}
+                    className="mt-8 w-full text-center text-white bg-emerald-600 hover:bg-emerald-500 font-bold text-xs py-3 rounded-xl cursor-pointer transition-all active:translate-y-[0.5px] shadow-md shadow-emerald-500/10"
+                  >
+                    Upgrade to Pro Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. FOOTER / BRIDGES BLOCK */}
+          <footer className="bg-slate-950 py-12 px-6 border-t border-slate-800 text-center text-xs text-slate-500">
+            <div className="max-w-7xl mx-auto space-y-4">
+              <div className="flex justify-center items-center gap-1.5 font-bold text-slate-300">
+                <span className="bg-emerald-600 font-mono text-white p-1 rounded">WA</span>
+                <span>Wa.Store Builder SaaS Plan</span>
+              </div>
+              <p className="max-w-md mx-auto text-[11px] leading-relaxed">
+                Empowering small African merchants by bridging the technical limits of traditional e-commerce into WhatsApp workflow logic.
+              </p>
+              <p className="text-[10px] text-slate-600 font-mono">© 2026 Wa.Store Builder. Product Concept & Strategy.</p>
+              
+              <div className="max-w-2xl mx-auto text-[9px] text-slate-600 leading-relaxed border-t border-slate-900 pt-4 mt-6">
+                <strong>Legal Disclaimer:</strong> Wa.Store Builder is an independent tooling platform. We are not officially affiliated with, associated, authorized, endorsed by, or in any way connected with WhatsApp LLC, Meta Platforms, Inc., or any of their subsidiaries or affiliates. WhatsApp, WhatsApp Business, and Meta are registered trademarks of their respective owners.
+              </div>
+            </div>
+          </footer>
+        </div>
+      )}
+
+      {/* 2. ONBOARDING WIZARD SCREEN */}
+      {screen === 'onboarding' && (
+        <div className="max-w-md mx-auto pt-16 px-4 pb-20 relative z-10 animate-fadeIn">
+          <div className="text-center mb-8">
+            <span className="bg-emerald-600 text-white font-mono p-1 rounded text-xs font-bold">WA</span>
+            <h2 className="text-lg font-extrabold text-white mt-2">Initialize Your WhatsApp Store</h2>
+            <p className="text-xs text-slate-400 mt-1">Provide basic information about your selling brand to activate catalog.</p>
+          </div>
+          
+          <OnboardingFlow onComplete={handleOnboardingComplete} />
+        </div>
+      )}
+
+      {/* 3. ACTIVE MERCHANT WORKSPACE / SYSTEM HUB */}
+      {screen === 'workspace' && (
+        <div className="h-screen flex flex-col overflow-hidden animate-fadeIn" id="workspace-core">
+          {/* Workspace Floating Header bar */}
+          <div className={`p-4 border-b flex justify-between items-center px-6 shrink-0 z-20 ${appTheme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
+            <div className="flex items-center gap-3">
+              <span className="bg-emerald-600 text-white font-mono font-bold p-1 px-1.5 rounded text-xs">WA</span>
+              <div>
+                <h1 className={`text-xs font-extrabold uppercase tracking-wider ${appTheme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                  Wa.Store Workbench
+                </h1>
+                <span className={`text-[10px] block leading-none font-mono mt-0.5 ${appTheme === 'dark' ? 'text-slate-500' : 'text-slate-500'}`}>
+                  Live connection & preview simulator
+                </span>
+              </div>
+            </div>
+
+            {/* Quick workbench toggle selector */}
+            <div className={`flex p-1 rounded-xl border text-xs ${appTheme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
+              <button
+                onClick={() => setWorkspacePanel('admin')}
+                className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  workspacePanel === 'admin' 
+                    ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
+                    : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
+                }`}
+              >
+                <Store className="w-3.5 h-3.5" />
+                Seller Dashboard
+              </button>
+              <button
+                onClick={() => setWorkspacePanel('pitch')}
+                className={`py-1.5 px-3 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  workspacePanel === 'pitch' 
+                    ? (appTheme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-slate-900 shadow-sm')
+                    : (appTheme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700')
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                SaaS Strategy Playbook (15-Points)
+              </button>
+            </div>
+
+            <div className="flex gap-2 items-center">
+              <button
+                onClick={() => setAppTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+                className={`text-[10px] font-mono border py-1.5 px-3 rounded-xl cursor-pointer flex items-center gap-1 ${
+                  appTheme === 'dark' 
+                    ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                    : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
+                }`}
+                title="Toggle Dashboard Theme"
+              >
+                {appTheme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+              </button>
+              <button
+                onClick={() => {
+                  if(confirm("Exit back to marketing deck? Your current workspace draft will clear.")) {
+                    setScreen('landing');
+                  }
+                }}
+                className={`text-[10px] font-mono border py-1.5 px-3 rounded-xl cursor-pointer ${
+                  appTheme === 'dark' 
+                    ? 'hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                    : 'hover:bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 bg-white'
+                }`}
+              >
+                Exit Workbench ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Main workspace splits panel */}
+          <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            
+            {/* Left Column: Toggles between active dashboards and Strategy pitch presentations */}
+            <div className={`lg:col-span-8 overflow-hidden h-full flex flex-col border-r ${appTheme === 'dark' ? 'border-slate-800 bg-slate-950/20' : 'border-slate-200 bg-slate-50'}`}>
+              
+              {workspacePanel === 'admin' ? (
+                <div className="flex-grow overflow-hidden flex flex-col h-full p-4 md:p-6 lg:p-8">
+                  <VendorDashboard 
+                    shopConfig={shopConfig}
+                    setShopConfig={setShopConfig}
+                    products={products}
+                    setProducts={setProducts}
+                    orders={orders}
+                    setOrders={setOrders}
+                  />
+                </div>
+              ) : (
+                <div className="flex-grow overflow-hidden flex flex-col h-full p-4 md:p-6 lg:p-8">
+                  <SaaSStrategyPortal />
+                </div>
+              )}
+
+            </div>
+
+            {/* Right Column: Mobile emulator containing the customer-facing storefront previewer */}
+            <div className={`lg:col-span-4 flex flex-col items-center justify-center p-6 relative select-none ${appTheme === 'dark' ? 'bg-slate-950/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'}`}>
+              <div className={`absolute top-4 inset-x-4 flex justify-between items-center px-4 font-mono text-[10px] ${appTheme === 'dark' ? 'text-slate-500' : 'text-slate-400'}`}>
+                <span className="flex items-center gap-1">
+                  <Laptop className="w-3.5 h-3.5 text-emerald-500" />
+                  Live Mobile Hot-Reload Preview
+                </span>
+                <span className="bg-emerald-500/10 text-emerald-400 font-extrabold px-1.5 rounded">ONLINE</span>
+              </div>
+              
+              <div className="w-full max-w-sm mt-4">
+                <StorefrontEmulator 
+                  shopConfig={shopConfig}
+                  products={products}
+                  onOrderProcessed={handleOrderProcessed}
+                />
+              </div>
+
+              <div className="mt-4 max-w-xs text-center">
+                <p className="text-[10px] text-slate-500 leading-relaxed italic">
+                  *Tip:* Try ordering an item in this telephone simulator! Or edit brand colors, names, and images in the dashboard to watch instant synchronizations.
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+    </div>
+  );
+}
